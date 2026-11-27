@@ -171,8 +171,6 @@ internal class PlayBillingStore(
     }
 
     private suspend fun refreshProducts(request: Long) {
-        products = emptyMap()
-        mutableState.update { it.copy(offers = emptyList()) }
         suspend fun availableProduct(id: String, type: String): ProductDetails? = try {
             queryProducts(id, type)
         } catch (cancelled: CancellationException) {

@@ -5,10 +5,12 @@
     <string name="purchase_monthly">Monthly</string>
     <string name="purchase_yearly">Yearly</string>
     <string name="purchase_lifetime">Lifetime</string>
+    <string name="purchase_monthly_description">A flexible option if you read occasionally or want to pay one month at a time.</string>
+    <string name="purchase_yearly_description">For regular reading throughout the year, with one bill per year.</string>
     <string name="purchase_monthly_price">%1$s per month</string>
     <string name="purchase_yearly_price">%1$s per year</string>
     <string name="purchase_lifetime_price">%1$s · one-time payment</string>
-    <string name="purchase_subscriptions_terms">Monthly and yearly plans renew automatically until cancelled in Google Play. The full price and billing period are shown above and confirmed before purchase.</string>
+    <string name="purchase_subscriptions_terms">Monthly and yearly plans renew automatically until cancelled in Google Play. The full price and billing period are shown above and confirmed before purchase. If you cancel renewal, you keep access until the end of the period you already paid for.</string>
     <string name="purchase_lifetime_terms">Lifetime is a one-time purchase for permanent access to Kanako’s paid reading features. It does not renew.</string>
     <string name="purchase_restore">Restore purchases</string>
     <string name="purchase_manage">Manage subscription</string>

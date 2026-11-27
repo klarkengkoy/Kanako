@@ -32,7 +32,6 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -94,8 +93,6 @@ fun KanakoApp(
     val state by accounts.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var showPrivacy by rememberSaveable { mutableStateOf(false) }
-    var enteredApp by rememberSaveable(state.userId) { mutableStateOf(false) }
-    var startWithHelp by rememberSaveable(state.userId) { mutableStateOf(false) }
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner, accounts) {
         val observer = LifecycleEventObserver { _, event ->
@@ -104,8 +101,6 @@ fun KanakoApp(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
-    val accessReady = state.hasPaidAccess || state.testSession ||
-        state.canRead && !state.loginChoicePending && !state.paywallRequested
     if (!state.hasSession) {
         androidx.compose.material3.Surface(
             modifier.fillMaxSize(),
@@ -120,33 +115,15 @@ fun KanakoApp(
             modifier = modifier
         )
         if (showPrivacy) PrivacyPolicyDialog(onDismiss = { showPrivacy = false })
-    } else if (!enteredApp && !accessReady) {
-        androidx.compose.material3.Surface(
-            modifier.fillMaxSize(),
-            color = MaterialTheme.colorScheme.background
-        ) {}
-        AccountAccessDialog(
-            onHelp = {
-                accounts.dismissPaywall()
-                startWithHelp = true
-                enteredApp = true
-            },
-            onClose = {
-                accounts.dismissPaywall()
-                enteredApp = true
-            }
-        )
     } else {
-        SideEffect { enteredApp = true }
-        KanakoSignedInApp(modifier, startCaptureRequest, startWithHelp)
+        KanakoSignedInApp(modifier, startCaptureRequest)
     }
 }
 
 @Composable
 private fun KanakoSignedInApp(
     modifier: Modifier,
-    startCaptureRequest: Int,
-    startWithHelp: Boolean
+    startCaptureRequest: Int
 ) {
     val context = LocalContext.current
     val resources = LocalResources.current
@@ -158,8 +135,7 @@ private fun KanakoSignedInApp(
     val readerActive by KanakoOverlaySession.isActive.collectAsStateWithLifecycle()
     val preferences = savedPreferences.copy(isOverlayActive = readerActive)
     val coroutineScope = rememberCoroutineScope()
-    val backStack = if (startWithHelp) rememberNavBackStack(Screen.Home, Screen.HowItWorks)
-        else rememberNavBackStack(Screen.Home)
+    val backStack = rememberNavBackStack(Screen.Home)
     val accounts = remember(context) { (context.applicationContext as KanakoApplication).accounts }
     val accountState by accounts.state.collectAsStateWithLifecycle()
     var showAccessPrompt by rememberSaveable { mutableStateOf(false) }
@@ -547,17 +523,11 @@ private fun KanakoSignedInApp(
                 guidedSetup = false
                 lessonOwnsReader = false
                 GuidedReaderSession.end()
-                showAccessPrompt = true
             }
         }
     }
     if (showAccessPrompt && !accountState.hasPaidAccess && !accountState.testSession) {
         AccountAccessDialog(
-            onHelp = {
-                accounts.dismissPaywall()
-                showAccessPrompt = false
-                backStack.add(Screen.Help(HelpTopic.PRIVACY))
-            },
             onClose = {
                 accounts.dismissPaywall()
                 showAccessPrompt = false

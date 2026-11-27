@@ -5,10 +5,12 @@
     <string name="purchase_monthly">月額</string>
     <string name="purchase_yearly">年額</string>
     <string name="purchase_lifetime">買い切り</string>
+    <string name="purchase_monthly_description">ときどき読む方や、月ごとに支払いたい方に。</string>
+    <string name="purchase_yearly_description">一年を通してよく読む方に。お支払いは年に一度です。</string>
     <string name="purchase_monthly_price">月額 %1$s</string>
     <string name="purchase_yearly_price">年額 %1$s</string>
     <string name="purchase_lifetime_price">%1$s（一度のお支払い）</string>
-    <string name="purchase_subscriptions_terms">月額・年額プランは、Google Playで解約するまで自動更新されます。お支払い総額と請求期間は上記に表示され、購入前にも確認できます。</string>
+    <string name="purchase_subscriptions_terms">月額・年額プランは、Google Playで解約するまで自動更新されます。お支払い総額と請求期間は上記に表示され、購入前にも確認できます。自動更新を解約しても、お支払い済みの期間が終了するまではご利用いただけます。</string>
     <string name="purchase_lifetime_terms">買い切りは、一度のお支払いでかなこの有料読み取り機能を継続して利用できるプランです。自動更新はありません。</string>
     <string name="purchase_restore">購入を復元</string>
     <string name="purchase_manage">定期購入を管理</string>

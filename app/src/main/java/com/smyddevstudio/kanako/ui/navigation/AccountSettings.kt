@@ -4,7 +4,12 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -27,7 +33,6 @@ import com.smyddevstudio.kanako.data.account.AccountConfiguration
 import com.smyddevstudio.kanako.ui.components.KanakoTextButton
 import com.smyddevstudio.kanako.ui.screens.AccountSettingsContent
 import com.smyddevstudio.kanako.ui.screens.PurchaseScreen
-import com.smyddevstudio.kanako.ui.screens.PrivacyPolicyDialog
 import com.smyddevstudio.kanako.ui.screens.cameraActivity
 import kotlinx.coroutines.launch
 
@@ -80,32 +85,36 @@ internal fun AccountSettings(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun AccountAccessDialog(onHelp: () -> Unit, onClose: () -> Unit) {
+internal fun AccountAccessDialog(onClose: () -> Unit) {
     val context = LocalContext.current
     val activity = context.cameraActivity()
     val accounts = (context.applicationContext as KanakoApplication).accounts
     val state by accounts.state.collectAsStateWithLifecycle()
     val billing by accounts.billingState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    var showPrivacy by remember { mutableStateOf(false) }
     if (state.hasFreshGrant && state.accessResolved && billing.purchasesResolved &&
         !state.hasPaidAccess && !state.testSession && !state.subscriptionNeedsRefresh) {
         Dialog(
             onDismissRequest = onClose,
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
-            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+            Surface(
+                modifier = Modifier
+                    .windowInsetsPadding(WindowInsets.safeDrawing)
+                    .padding(16.dp)
+                    .widthIn(max = 480.dp)
+                    .fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh
+            ) {
                 PurchaseScreen(
                     billing = billing,
                     account = state,
-                    accessGranted = false,
                     onStartTrial = { scope.launch { accounts.startTrial() } },
                     onContinueTrial = onClose,
                     onPurchase = { plan -> activity?.let { accounts.purchase(it, plan) } },
                     onRestore = accounts::restorePurchases,
                     onRetry = accounts::retryPurchases,
-                    onHelp = onHelp,
-                    onPrivacy = { showPrivacy = true },
                     onClose = onClose
                 )
             }
@@ -136,5 +145,4 @@ internal fun AccountAccessDialog(onHelp: () -> Unit, onClose: () -> Unit) {
             }
         )
     }
-    if (showPrivacy) PrivacyPolicyDialog(onDismiss = { showPrivacy = false })
 }

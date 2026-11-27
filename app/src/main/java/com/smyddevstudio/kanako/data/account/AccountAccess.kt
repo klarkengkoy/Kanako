@@ -76,7 +76,6 @@ internal data class AccountState(
     val issue: AccountIssue? = null,
     val accessServiceConfigured: Boolean = false,
     val reviewerSignInPending: Boolean = false,
-    val loginChoicePending: Boolean = false,
     val paywallRequested: Boolean = false,
     val accessResolved: Boolean = false,
     val displayName: String? = null,
@@ -98,8 +97,7 @@ internal data class AccountState(
 
     fun withVerifiedGrant(verified: AccountGrant, elapsed: Long): AccountState {
         val next = copy(grant = verified, elapsedMillis = elapsed, issue = null, accessResolved = true)
-        val showChoice = next.hasFreshGrant && !next.testSession && !next.hasPaidAccess &&
-            (paywallRequested || loginChoicePending || (next.needsPurchase && (!needsPurchase || !accessResolved)))
-        return next.copy(paywallRequested = showChoice, loginChoicePending = false)
+        return next.copy(paywallRequested = paywallRequested &&
+            next.hasFreshGrant && !next.testSession && !next.hasPaidAccess)
     }
 }

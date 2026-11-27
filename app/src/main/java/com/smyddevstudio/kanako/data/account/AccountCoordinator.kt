@@ -96,7 +96,6 @@ internal class AccountCoordinator(context: Context) {
                     elapsedMillis = SystemClock.elapsedRealtime(),
                     accessServiceConfigured = server != null,
                     reviewerSignInPending = state.value.reviewerSignInPending,
-                    loginChoicePending = state.value.loginChoicePending,
                     busy = state.value.reviewerSignInPending
                 )
                 stopReading()
@@ -133,7 +132,6 @@ internal class AccountCoordinator(context: Context) {
                 if (wasAllowed && !canReadNow()) {
                     stopReading()
                     if (state.value.subscriptionNeedsRefresh || !state.value.hasFreshGrant) refresh()
-                    else if (state.value.needsPurchase) requestPaywall()
                 }
                 if (elapsed >= nextRefresh) {
                     if (state.value.userId != null) refresh()
@@ -217,13 +215,12 @@ internal class AccountCoordinator(context: Context) {
         mutableState.update { it.copy(busy = true, issue = null) }
         try {
             val googleToken = googleToken(activity)
-            mutableState.update { it.copy(loginChoicePending = true) }
             firebase.signInWithCredential(GoogleAuthProvider.getCredential(googleToken, null)).await()
         } catch (_: GetCredentialCancellationException) {
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
-            mutableState.update { it.copy(issue = AccountIssue.SIGN_IN, loginChoicePending = false) }
+            mutableState.update { it.copy(issue = AccountIssue.SIGN_IN) }
         } finally {
             mutableState.update { it.copy(busy = false) }
         }

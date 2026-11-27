@@ -5,10 +5,12 @@
     <string name="purchase_monthly">Buwanan</string>
     <string name="purchase_yearly">Taunan</string>
     <string name="purchase_lifetime">Panghabambuhay</string>
+    <string name="purchase_monthly_description">Para sa paminsan-minsang pagbabasa o kung gusto mong magbayad kada buwan.</string>
+    <string name="purchase_yearly_description">Para sa regular na pagbabasa sa buong taon, na may isang bayad kada taon.</string>
     <string name="purchase_monthly_price">%1$s bawat buwan</string>
     <string name="purchase_yearly_price">%1$s bawat taon</string>
     <string name="purchase_lifetime_price">%1$s · isang bayad lamang</string>
-    <string name="purchase_subscriptions_terms">Awtomatikong mare-renew ang buwanan at taunang plano hanggang kanselahin sa Google Play. Nasa itaas ang buong presyo at panahon ng pagsingil, at kukumpirmahin ang mga ito bago bumili.</string>
+    <string name="purchase_subscriptions_terms">Awtomatikong mare-renew ang buwanan at taunang plano hanggang kanselahin sa Google Play. Nasa itaas ang buong presyo at panahon ng pagsingil, at kukumpirmahin ang mga ito bago bumili. Kung kakanselahin mo ang pag-renew, magagamit mo pa rin ang mga feature hanggang sa katapusan ng panahong nabayaran mo na.</string>
     <string name="purchase_lifetime_terms">Ang panghabambuhay na plano ay isang bayad para sa permanenteng access sa mga bayad na feature sa pagbabasa ng Kanako. Hindi ito mare-renew.</string>
     <string name="purchase_restore">Ibalik ang mga pagbili</string>
     <string name="purchase_manage">Pamahalaan ang subscription</string>

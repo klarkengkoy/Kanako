@@ -161,48 +161,46 @@ class AccountAccessTest {
         assertFalse(AccountState(configured = true).hasSession)
     }
 
-    @Test fun aNewAccountCanChooseWithoutStartingItsTrial() {
+    @Test fun aNewAccountCanChooseWithoutAnAutomaticPaywallOrTrial() {
         val available = AccountGrant("reader-a", started, 0, 0, PaidAccess.None,
             MAX_ACCESS_LEASE_MILLIS, received, checkoutAllowed = true)
-        val state = AccountState(true, "reader-a", loginChoicePending = true)
+        val state = AccountState(true, "reader-a")
             .withVerifiedGrant(available, received)
         assertTrue(available.trialAvailable)
         assertFalse(state.canRead)
         assertTrue(state.canPurchase)
-        assertTrue(state.paywallRequested)
+        assertFalse(state.paywallRequested)
         assertEquals(0L, available.trialStartedAtMillis)
         assertEquals(0L, available.trialEndsAtMillis)
     }
 
-    @Test fun eachExplicitSignInOffersTheExistingTrialWithoutResettingItsDeadline() {
+    @Test fun aRequestedPaywallSurvivesGrantRefreshUntilDismissed() {
         val original = grant().copy(checkoutAllowed = true)
-        val first = AccountState(true, "reader-a", loginChoicePending = true)
+        val first = AccountState(true, "reader-a", paywallRequested = true)
             .withVerifiedGrant(original, received)
         assertTrue(first.paywallRequested)
         assertTrue(first.canRead)
         val dismissed = first.copy(paywallRequested = false)
         val refreshed = dismissed.withVerifiedGrant(original, received + 1)
         assertFalse(refreshed.paywallRequested)
-        val signedInAgain = refreshed.copy(loginChoicePending = true).withVerifiedGrant(original, received + 2)
-        assertTrue(signedInAgain.paywallRequested)
-        assertEquals(original.trialStartedAtMillis, signedInAgain.grant?.trialStartedAtMillis)
-        assertEquals(original.trialEndsAtMillis, signedInAgain.grant?.trialEndsAtMillis)
+        assertEquals(original.trialStartedAtMillis, refreshed.grant?.trialStartedAtMillis)
+        assertEquals(original.trialEndsAtMillis, refreshed.grant?.trialEndsAtMillis)
     }
 
-    @Test fun restoredActiveTrialContinuesAndExpiredTrialOffersPurchases() {
+    @Test fun restoredActiveTrialContinuesAndExpiredTrialWaitsForAReadingAttempt() {
         val restored = AccountState(true, "reader-a").withVerifiedGrant(grant(), received)
         assertTrue(restored.canRead)
         assertFalse(restored.paywallRequested)
         val expired = restored.withVerifiedGrant(
             grant(serverNow = started + TRIAL_DURATION_MILLIS), received)
         assertFalse(expired.canRead)
-        assertTrue(expired.paywallRequested)
+        assertFalse(expired.paywallRequested)
         assertTrue(expired.needsPurchase)
     }
 
-    @Test fun paidAndReviewerAccountsNeverPresentTheSignInPaywall() {
+    @Test fun paidAndReviewerAccountsClearARequestedPaywall() {
         for (paid in listOf(PaidAccess.Lifetime, PaidAccess.Subscription(started + 1000))) {
-            val state = AccountState(true, "reader-a", loginChoicePending = true, paywallRequested = true)
+            val state = AccountState(true, "reader-a", paywallRequested = true)
                 .withVerifiedGrant(grant(access = paid), received)
             assertTrue(state.canRead)
             assertFalse(state.paywallRequested)
@@ -210,7 +208,7 @@ class AccountAccessTest {
         }
         val reviewer = AccountGrant("reader-a", started, 0, 0, PaidAccess.None,
             MAX_ACCESS_LEASE_MILLIS, received, reviewerAccess = true)
-        val state = AccountState(true, "reader-a", loginChoicePending = true, paywallRequested = true)
+        val state = AccountState(true, "reader-a", paywallRequested = true)
             .withVerifiedGrant(reviewer, received)
         assertTrue(state.canRead)
         assertFalse(state.paywallRequested)
@@ -232,13 +230,13 @@ class AccountAccessTest {
         assertTrue(renewed.hasPaidAccess)
         assertFalse(renewed.paywallRequested)
         val expired = state.withVerifiedGrant(grant(serverNow = now + 100), received + 100)
-        assertTrue(expired.paywallRequested)
+        assertFalse(expired.paywallRequested)
         assertFalse(expired.canRead)
     }
 
     @Test fun aConnectionFailureDoesNotTurnACachedSubscriberIntoAnUnpaidCustomer() {
         val state = AccountState(true, "reader-a", grant = grant(access = PaidAccess.Lifetime),
-            elapsedMillis = received, loginChoicePending = true, issue = AccountIssue.CONNECTION)
+            elapsedMillis = received, issue = AccountIssue.CONNECTION)
         assertTrue(state.canRead)
         assertTrue(state.hasPaidAccess)
         assertFalse(state.paywallRequested)

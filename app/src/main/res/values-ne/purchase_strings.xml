@@ -5,10 +5,12 @@
     <string name="purchase_monthly">मासिक</string>
     <string name="purchase_yearly">वार्षिक</string>
     <string name="purchase_lifetime">आजीवन</string>
+    <string name="purchase_monthly_description">कहिलेकाहीँ पढ्ने वा महिनैपिच्छे भुक्तानी गर्न चाहनेहरूका लागि लचिलो विकल्प।</string>
+    <string name="purchase_yearly_description">वर्षभरि नियमित पढ्नेहरूका लागि, वर्षमा एक पटक भुक्तानी।</string>
     <string name="purchase_monthly_price">प्रति महिना %1$s</string>
     <string name="purchase_yearly_price">प्रति वर्ष %1$s</string>
     <string name="purchase_lifetime_price">%1$s · एक पटकको भुक्तानी</string>
-    <string name="purchase_subscriptions_terms">मासिक र वार्षिक योजनाहरू Google Play मा रद्द नगरेसम्म स्वतः नवीकरण हुन्छन्। कुल मूल्य र बिलिङ अवधि माथि देखाइएका छन् र खरिद गर्नुअघि पुष्टि गरिन्छ।</string>
+    <string name="purchase_subscriptions_terms">मासिक र वार्षिक योजनाहरू Google Play मा रद्द नगरेसम्म स्वतः नवीकरण हुन्छन्। कुल मूल्य र बिलिङ अवधि माथि देखाइएका छन् र खरिद गर्नुअघि पुष्टि गरिन्छ। नवीकरण रद्द गर्नुभयो भने, तपाईंले भुक्तानी गरिसकेको अवधि सकिएसम्म पहुँच कायम रहन्छ।</string>
     <string name="purchase_lifetime_terms">आजीवन योजनाले एक पटकको भुक्तानीमा Kanako का सशुल्क पढ्ने सुविधाहरूमा स्थायी पहुँच दिन्छ। यो नवीकरण हुँदैन।</string>
     <string name="purchase_restore">खरिद पुनर्स्थापना गर्नुहोस्</string>
     <string name="purchase_manage">सदस्यता व्यवस्थापन गर्नुहोस्</string>
