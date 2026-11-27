@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_title">구매 옵션</string>
+    <string name="purchase_intro">무료 체험 중에는 결제되지 않고 구독도 시작되지 않습니다. Kanako로 계속 읽을 방법을 선택하세요.</string>
+    <string name="purchase_monthly">월간</string>
+    <string name="purchase_yearly">연간</string>
+    <string name="purchase_lifetime">평생</string>
+    <string name="purchase_monthly_description">가끔 읽거나 한 달 단위로 결제하고 싶을 때 적합합니다.</string>
+    <string name="purchase_yearly_description">일 년 내내 꾸준히 읽는 분께 적합하며, 연 1회 결제합니다.</string>
+    <string name="purchase_monthly_price">월 %1$s</string>
+    <string name="purchase_yearly_price">연 %1$s</string>
+    <string name="purchase_lifetime_price">%1$s · 1회 결제</string>
+    <string name="purchase_subscriptions_terms">월간 및 연간 요금제는 Google Play에서 취소할 때까지 자동 갱신됩니다. 전체 가격과 결제 주기는 위에 표시되며 구매 전에 확인할 수 있습니다. 자동 갱신을 취소해도 이미 결제한 이용 기간이 끝날 때까지 이용할 수 있습니다.</string>
+    <string name="purchase_lifetime_terms">평생 이용은 한 번만 구매하면 Kanako 유료 읽기 기능을 계속 쓸 수 있는 상품입니다. 갱신되지 않습니다.</string>
+    <string name="purchase_restore">구매 복원</string>
+    <string name="purchase_manage">구독 관리</string>
+    <string name="purchase_help">도움말</string>
+    <string name="purchase_privacy">개인정보 처리방침</string>
+    <string name="purchase_close">닫기</string>
+    <string name="purchase_continue">계속 읽기</string>
+    <string name="purchase_access_ready">유료 기능을 사용할 수 있습니다.</string>
+    <string name="purchase_pending">결제가 대기 중입니다. 결제가 완료되고 확인되면 이용할 수 있습니다.</string>
+    <string name="purchase_loading">Google Play 확인 중…</string>
+    <string name="purchase_verifying">구매 확인 중…</string>
+    <string name="purchase_unavailable">Google Play를 사용할 수 없습니다. 연결을 확인한 후 다시 시도하세요.</string>
+    <string name="purchase_products_unavailable">이 Google Play 계정에서 이용할 수 없는 요금제가 있습니다. 나중에 다시 시도하세요.</string>
+    <string name="purchase_failed">구매를 완료할 수 없습니다. 새 이용 권한이 활성화되지 않았습니다.</string>
+    <string name="purchase_verification_failed">구매를 아직 확인하지 못했습니다. 구매 복원을 눌러 다시 시도하세요.</string>
+    <string name="purchase_acknowledgement_failed">구매는 확인되었지만 Google Play에 다시 확인을 보내야 합니다. 인터넷에 연결한 뒤 구매를 복원하세요.</string>
+    <string name="purchase_none_found">이 Google Play 계정에서 유효한 구매를 찾지 못했습니다.</string>
+    <string name="purchase_retry">다시 시도</string>
+    <string name="purchase_option_unavailable">이 Google Play 계정에서 이용 불가</string>
+    <string name="purchase_trial_offer">모든 읽기 기능을 7일간 체험하세요. 결제가 필요 없으며 자동으로 구독되지 않습니다.</string>
+    <string name="purchase_start_trial">7일 무료 체험 시작</string>
+    <string name="purchase_continue_trial">무료 체험 계속</string>
+    <string name="purchase_trial_active">이미 무료 체험 중입니다. %1$s에 종료됩니다.</string>
+    <string name="purchase_trial_ended">무료 체험이 끝났습니다. 계속 읽으려면 요금제를 선택하세요.</string>
+    <string name="purchase_trial_failed">아직 체험을 시작할 수 없습니다. 다시 시도하세요.</string>
+</resources>

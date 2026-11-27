@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">Tài khoản Kanako của bạn</string>
+    <string name="account_welcome">Đọc cùng Kanako</string>
+    <string name="account_intro">Đăng nhập để chọn dùng thử miễn phí bảy ngày hoặc chọn gói trả phí, đồng thời giữ quyền truy cập khi đổi điện thoại.</string>
+    <string name="account_google">Tiếp tục bằng Google</string>
+    <string name="account_trial_ends">Dùng thử miễn phí · kết thúc %1$s</string>
+    <string name="account_paid">Gói trả phí đang hoạt động</string>
+    <string name="account_monthly_active">Gói tháng đang hoạt động</string>
+    <string name="account_yearly_active">Gói năm đang hoạt động</string>
+    <string name="account_lifetime">Trọn đời</string>
+    <string name="account_checking">Đang kiểm tra tài khoản…</string>
+    <string name="account_setup_needed">Chưa thể đăng nhập trong phiên bản này. Hãy dùng phiên bản mới khi có.</string>
+    <string name="account_sign_in_failed">Không thể đăng nhập. Vui lòng thử lại.</string>
+    <string name="account_connection_failed">Không thể cập nhật trạng thái tài khoản. Hãy thử lại.</string>
+    <string name="account_delete_failed">Không thể xóa tài khoản. Chưa xác nhận việc xóa thành công. Vui lòng thử lại.</string>
+    <string name="account_retry">Thử lại</string>
+    <string name="account_sign_out">Đăng xuất</string>
+    <string name="account_delete">Xóa tài khoản</string>
+    <string name="account_delete_title">Xóa tài khoản Kanako của bạn?</string>
+    <string name="account_delete_body">Tài khoản Kanako và dữ liệu liên quan sẽ bị xóa theo chính sách quyền riêng tư. Bạn sẽ xác nhận lại tài khoản Google. Thao tác này không xóa tài khoản Google hoặc hủy gói đăng ký Google Play. Hãy quản lý gói đăng ký trước khi xóa tài khoản.</string>
+    <string name="account_delete_body_with_trial_history">Tài khoản Kanako và dữ liệu liên quan sẽ bị xóa. Để ngăn dùng thử miễn phí nhiều lần, chúng tôi giữ mã định danh tài khoản đã mã hóa và các ngày dùng thử ban đầu tối đa 12 tháng kể từ yêu cầu này. Thông tin này không gồm tên, email, ảnh chụp màn hình hoặc toàn bộ hồ sơ mua hàng.\n\nXác nhận lại tài khoản Google để tiếp tục. Thao tác này không xóa tài khoản Google hoặc hủy gói đăng ký Google Play. Hãy hủy gói đăng ký riêng để ngừng gia hạn.</string>
+    <string name="account_delete_confirm">Xóa tài khoản của tôi</string>
+    <string name="account_cancel">Hủy</string>
+    <string name="account_manage_subscription">Quản lý trong Google Play</string>
+    <string name="account_restore">Khôi phục giao dịch mua</string>
+    <string name="account_privacy">Chính sách quyền riêng tư</string>
+    <string name="account_close">Đóng</string>
+    <string name="account_open_failed">Không thể mở trang này.</string>
+    <string name="account_purchase_options">Tùy chọn mua</string>
+    <string name="account_sign_in_intro">Đăng nhập tài khoản Kanako bằng Google.</string>
+    <string name="account_test_login">Đăng nhập dành cho người xét duyệt</string>
+    <string name="account_test_username">Địa chỉ email</string>
+    <string name="account_test_password">Mật khẩu</string>
+    <string name="account_test_login_failed">Email hoặc mật khẩu không đúng.</string>
+    <string name="account_test_session">Tài khoản xét duyệt</string>
+    <string name="account_trial_not_started">Chưa bắt đầu dùng thử</string>
+    <string name="account_trial_expired">Đã hết dùng thử vào %1$s</string>
+    <string name="account_status_checking">Đang kiểm tra</string>
+    <string name="account_trial_active">Dùng thử miễn phí</string>
+    <string name="account_status_expired">Đã hết hạn</string>
+    <string name="account_valid_until">Có hiệu lực đến</string>
+    <string name="account_trial_end_label">Hết dùng thử vào</string>
+    <string name="account_trial_ended_label">Đã hết dùng thử</string>
+</resources>

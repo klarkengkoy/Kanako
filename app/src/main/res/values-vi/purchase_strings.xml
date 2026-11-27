@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_title">Tùy chọn mua</string>
+    <string name="purchase_intro">Dùng thử không tính phí và không mở gói đăng ký. Hãy chọn cách bạn muốn tiếp tục đọc cùng Kanako.</string>
+    <string name="purchase_monthly">Hằng tháng</string>
+    <string name="purchase_yearly">Hằng năm</string>
+    <string name="purchase_lifetime">Trọn đời</string>
+    <string name="purchase_monthly_description">Lựa chọn linh hoạt nếu bạn đọc không thường xuyên hoặc muốn trả tiền từng tháng.</string>
+    <string name="purchase_yearly_description">Dành cho người đọc đều đặn quanh năm, thanh toán một lần mỗi năm.</string>
+    <string name="purchase_monthly_price">%1$s mỗi tháng</string>
+    <string name="purchase_yearly_price">%1$s mỗi năm</string>
+    <string name="purchase_lifetime_price">%1$s · thanh toán một lần</string>
+    <string name="purchase_subscriptions_terms">Gói tháng và gói năm tự động gia hạn cho đến khi bị hủy trong Google Play. Toàn bộ giá và kỳ thanh toán được hiển thị ở trên và xác nhận trước khi mua. Nếu hủy gia hạn, bạn vẫn có thể sử dụng các tính năng trả phí cho đến hết kỳ đã thanh toán.</string>
+    <string name="purchase_lifetime_terms">Gói trọn đời chỉ mua một lần để sử dụng vĩnh viễn tính năng đọc trả phí của Kanako. Gói này không gia hạn.</string>
+    <string name="purchase_restore">Khôi phục giao dịch mua</string>
+    <string name="purchase_manage">Quản lý gói đăng ký</string>
+    <string name="purchase_help">Trợ giúp</string>
+    <string name="purchase_privacy">Chính sách quyền riêng tư</string>
+    <string name="purchase_close">Đóng</string>
+    <string name="purchase_continue">Tiếp tục đọc</string>
+    <string name="purchase_access_ready">Bạn có thể dùng các tính năng trả phí.</string>
+    <string name="purchase_pending">Khoản thanh toán đang chờ xử lý. Bạn có thể truy cập sau khi khoản thanh toán hoàn tất và được xác minh.</string>
+    <string name="purchase_loading">Đang kiểm tra Google Play…</string>
+    <string name="purchase_verifying">Đang xác minh giao dịch mua…</string>
+    <string name="purchase_unavailable">Không dùng được Google Play. Kiểm tra kết nối rồi thử lại.</string>
+    <string name="purchase_products_unavailable">Một số gói không có sẵn cho tài khoản Google Play này. Vui lòng thử lại sau.</string>
+    <string name="purchase_failed">Không thể hoàn tất giao dịch mua. Chưa kích hoạt quyền truy cập mới.</string>
+    <string name="purchase_verification_failed">Chưa thể xác minh giao dịch mua. Hãy chọn Khôi phục giao dịch mua để thử lại.</string>
+    <string name="purchase_acknowledgement_failed">Giao dịch mua đã được xác minh nhưng cần xác nhận lại với Google Play. Hãy kết nối Internet và khôi phục giao dịch mua.</string>
+    <string name="purchase_none_found">Không tìm thấy giao dịch mua còn hiệu lực cho tài khoản Google Play này.</string>
+    <string name="purchase_retry">Thử lại</string>
+    <string name="purchase_option_unavailable">Không có sẵn cho tài khoản Google Play này</string>
+    <string name="purchase_trial_offer">Thử mọi tính năng đọc trong 7 ngày. Không cần thanh toán. Không tự động đăng ký.</string>
+    <string name="purchase_start_trial">Bắt đầu dùng thử miễn phí 7 ngày</string>
+    <string name="purchase_continue_trial">Tiếp tục dùng thử miễn phí</string>
+    <string name="purchase_trial_active">Bạn đang trong thời gian dùng thử miễn phí. Đợt dùng thử kết thúc vào %1$s.</string>
+    <string name="purchase_trial_ended">Thời gian dùng thử miễn phí đã hết. Chọn một gói để tiếp tục đọc.</string>
+    <string name="purchase_trial_failed">Chưa thể bắt đầu dùng thử. Vui lòng thử lại.</string>
+</resources>

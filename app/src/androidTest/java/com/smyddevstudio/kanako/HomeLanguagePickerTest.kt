@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.smyddevstudio.kanako.ui.components.LanguagePickerContent
@@ -37,6 +38,23 @@ class HomeLanguagePickerTest {
 
         compose.runOnIdle { assertEquals("ja", selectedTag) }
         compose.onNodeWithText("日本語").assertDoesNotExist()
+    }
+
+    @Test fun traditionalChineseDeviceLocaleSelectsItsScriptAndCanSwitchToSimplified() {
+        var selectedTag: String? = null
+        compose.setContent {
+            KanakoTheme {
+                LanguagePickerContent(null, "zh-TW", { selectedTag = it })
+            }
+        }
+
+        compose.onNodeWithContentDescription(context.getString(R.string.language_button, "繁體中文"))
+            .performClick()
+        compose.onNodeWithText("繁體中文").performScrollTo().assertIsSelected()
+        compose.onNodeWithText("简体中文").performScrollTo().performClick()
+
+        compose.runOnIdle { assertEquals("zh-Hans", selectedTag) }
+        compose.onNodeWithText("简体中文").assertDoesNotExist()
     }
 
     @Test fun deviceDefaultSelectsItsSingleLanguageRow() {

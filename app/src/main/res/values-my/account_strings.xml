@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">သင့် Kanako အကောင့်</string>
+    <string name="account_welcome">Kanako ဖြင့် ဖတ်ပါ</string>
+    <string name="account_intro">ခုနစ်ရက် အခမဲ့ စမ်းသုံးမှု သို့မဟုတ် အခပေးအစီအစဉ် ရွေးရန်နှင့် ဖုန်းပြောင်းသည့်အခါ အသုံးပြုခွင့် ဆက်ရှိရန် အကောင့်ဝင်ပါ။</string>
+    <string name="account_google">Google ဖြင့် ဆက်လုပ်ရန်</string>
+    <string name="account_trial_ends">အခမဲ့ စမ်းသုံးမှု · %1$s တွင် ပြီးဆုံးမည်</string>
+    <string name="account_paid">အခပေးအစီအစဉ် အသက်ဝင်သည်</string>
+    <string name="account_monthly_active">လစဉ်အစီအစဉ် အသက်ဝင်သည်</string>
+    <string name="account_yearly_active">နှစ်စဉ်အစီအစဉ် အသက်ဝင်သည်</string>
+    <string name="account_lifetime">တစ်သက်တာ</string>
+    <string name="account_checking">သင့်အကောင့်ကို စစ်ဆေးနေပါသည်…</string>
+    <string name="account_setup_needed">ဤဗားရှင်းတွင် အကောင့်ဝင်၍ မရသေးပါ။ ဗားရှင်းသစ် ထွက်လာသောအခါ ပြောင်းသုံးပါ။</string>
+    <string name="account_sign_in_failed">အကောင့်ဝင်၍ မရပါ။ ပြန်စမ်းပါ။</string>
+    <string name="account_connection_failed">အကောင့် အခြေအနေကို အပ်ဒိတ်လုပ်၍ မရပါ။ ပြန်စမ်းပါ။</string>
+    <string name="account_delete_failed">သင့်အကောင့်ကို ဖျက်၍မရပါ။ အောင်မြင်စွာ ဖျက်ပြီးကြောင်း အတည်မပြုရသေးပါ။ ပြန်စမ်းပါ။</string>
+    <string name="account_retry">ပြန်စမ်းရန်</string>
+    <string name="account_sign_out">အကောင့်ထွက်ရန်</string>
+    <string name="account_delete">အကောင့်ဖျက်ရန်</string>
+    <string name="account_delete_title">သင့် Kanako အကောင့်ကို ဖျက်မလား။</string>
+    <string name="account_delete_body">သင့် Kanako အကောင့်နှင့် သက်ဆိုင်သော ဒေတာများကို ကိုယ်ရေးလုံခြုံမှုမူဝါဒအတိုင်း ဖျက်ပါမည်။ သင့် Google အကောင့်ကို ပြန်အတည်ပြုရပါမည်။ ဤလုပ်ဆောင်ချက်က Google အကောင့်ကို မဖျက်ပါ၊ Google Play စာရင်းသွင်းမှုကိုလည်း မပယ်ဖျက်ပါ။ အကောင့်မဖျက်မီ စာရင်းသွင်းမှုကို စီမံပါ။</string>
+    <string name="account_delete_body_with_trial_history">သင့် Kanako အကောင့်နှင့် သက်ဆိုင်သော ဒေတာများကို ဖျက်ပါမည်။ အခမဲ့ ထပ်ခါထပ်ခါ စမ်းသုံးခြင်းကို တားရန် ကုဒ်ပြုလုပ်ထားသော အကောင့်အမှတ်အသားနှင့် မူလစမ်းသုံးရက်စွဲများကို ယခုတောင်းဆိုသည့်နေ့မှ စ၍ ၁၂ လအထိ သိမ်းထားပါသည်။ ဤမှတ်တမ်းတွင် အမည်၊ အီးမေးလ်၊ မျက်နှာပြင်ပုံ သို့မဟုတ် ဝယ်ယူမှုမှတ်တမ်း အပြည့်အစုံ မပါပါ။\n\nဆက်လုပ်ရန် Google အကောင့်ကို ပြန်အတည်ပြုပါ။ Kanako အကောင့်ဖျက်ခြင်းက Google အကောင့်ကို မဖျက်ပါ၊ Google Play စာရင်းသွင်းမှုကိုလည်း မပယ်ဖျက်ပါ။ သက်တမ်းတိုးမှုရပ်ရန် စာရင်းသွင်းမှုကို သီးခြားပယ်ဖျက်ပါ။</string>
+    <string name="account_delete_confirm">ကျွန်ုပ်၏အကောင့် ဖျက်ရန်</string>
+    <string name="account_cancel">မလုပ်တော့ပါ</string>
+    <string name="account_manage_subscription">Google Play တွင် စီမံရန်</string>
+    <string name="account_restore">ဝယ်ယူမှုများ ပြန်ရယူရန်</string>
+    <string name="account_privacy">ကိုယ်ရေးလုံခြုံမှုမူဝါဒ</string>
+    <string name="account_close">ပိတ်ရန်</string>
+    <string name="account_open_failed">ဤစာမျက်နှာကို ဖွင့်၍မရပါ။</string>
+    <string name="account_purchase_options">ဝယ်ယူမှု ရွေးချယ်စရာများ</string>
+    <string name="account_sign_in_intro">သင့် Kanako အကောင့်ကို Google ဖြင့် ဝင်ပါ။</string>
+    <string name="account_test_login">သုံးသပ်သူ အကောင့်ဝင်ရန်</string>
+    <string name="account_test_username">အီးမေးလ်လိပ်စာ</string>
+    <string name="account_test_password">စကားဝှက်</string>
+    <string name="account_test_login_failed">အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားနေပါသည်။</string>
+    <string name="account_test_session">သုံးသပ်သူ အကောင့်</string>
+    <string name="account_trial_not_started">စမ်းသုံးမှု မစရသေးပါ</string>
+    <string name="account_trial_expired">စမ်းသုံးမှု %1$s တွင် ပြီးဆုံးခဲ့သည်</string>
+    <string name="account_status_checking">စစ်ဆေးနေသည်</string>
+    <string name="account_trial_active">အခမဲ့ စမ်းသုံးမှု</string>
+    <string name="account_status_expired">သက်တမ်းကုန်ပြီ</string>
+    <string name="account_valid_until">အသုံးပြုနိုင်သည့် နောက်ဆုံးရက်</string>
+    <string name="account_trial_end_label">စမ်းသုံးမှု ပြီးဆုံးမည့်ရက်</string>
+    <string name="account_trial_ended_label">စမ်းသုံးမှု ပြီးဆုံးခဲ့သည်</string>
+</resources>

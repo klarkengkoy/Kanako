@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">你的 Kanako 帳戶</string>
+    <string name="account_welcome">用 Kanako 閱讀</string>
+    <string name="account_intro">登入後可選擇免費試用 7 天或購買付費方案。更換手機後仍可繼續使用。</string>
+    <string name="account_google">使用 Google 繼續</string>
+    <string name="account_trial_ends">免費試用 · %1$s結束</string>
+    <string name="account_paid">付費方案生效中</string>
+    <string name="account_monthly_active">月度方案生效中</string>
+    <string name="account_yearly_active">年度方案生效中</string>
+    <string name="account_lifetime">終身使用</string>
+    <string name="account_checking">正在檢查你的帳戶…</string>
+    <string name="account_setup_needed">這個版本目前不支援登入。請在新版本發布後更新。</string>
+    <string name="account_sign_in_failed">無法登入，請再試一次。</string>
+    <string name="account_connection_failed">無法更新帳戶狀態，請再試一次。</string>
+    <string name="account_delete_failed">無法刪除你的帳戶，尚未確認刪除成功。請再試一次。</string>
+    <string name="account_retry">再試一次</string>
+    <string name="account_sign_out">登出</string>
+    <string name="account_delete">刪除帳戶</string>
+    <string name="account_delete_title">刪除你的 Kanako 帳戶？</string>
+    <string name="account_delete_body">你的 Kanako 帳戶及關聯資料將按照隱私權政策刪除。你需要再次驗證 Google 帳戶。此操作不會刪除你的 Google 帳戶，也不會取消 Google Play 訂閱。請在刪除帳戶前管理訂閱。</string>
+    <string name="account_delete_body_with_trial_history">你的 Kanako 帳戶及相關資料將會刪除。為避免重複試用，我們會自你提出要求起保留編碼後的帳戶識別碼及原始試用日期，最長為 12 個月。這筆紀錄不含姓名、電子郵件、螢幕截圖或完整的購買紀錄。\n\n請再次驗證你的 Google 帳戶以繼續。刪除 Kanako 帳戶不會刪除 Google 帳戶，也不會取消 Google Play 訂閱。若要停止續訂，請另行取消訂閱。</string>
+    <string name="account_delete_confirm">刪除我的帳戶</string>
+    <string name="account_cancel">取消</string>
+    <string name="account_manage_subscription">在 Google Play 中管理</string>
+    <string name="account_restore">恢復購買</string>
+    <string name="account_privacy">隱私權政策</string>
+    <string name="account_close">關閉</string>
+    <string name="account_open_failed">無法開啟此頁面。</string>
+    <string name="account_purchase_options">購買選項</string>
+    <string name="account_sign_in_intro">使用 Google 登入你的 Kanako 帳戶。</string>
+    <string name="account_test_login">審核人員登入</string>
+    <string name="account_test_username">電子郵件地址</string>
+    <string name="account_test_password">密碼</string>
+    <string name="account_test_login_failed">電子郵件地址或密碼不正確。</string>
+    <string name="account_test_session">審核人員帳戶</string>
+    <string name="account_trial_not_started">尚未開始試用</string>
+    <string name="account_trial_expired">試用已于%1$s結束</string>
+    <string name="account_status_checking">正在檢查</string>
+    <string name="account_trial_active">免費試用</string>
+    <string name="account_status_expired">已到期</string>
+    <string name="account_valid_until">有效期限</string>
+    <string name="account_trial_end_label">試用結束時間</string>
+    <string name="account_trial_ended_label">試用已結束</string>
+</resources>

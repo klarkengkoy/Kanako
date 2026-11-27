@@ -202,7 +202,7 @@
     <string name="tutorial_auto_scroll">With Auto read mode on, scroll this sample and stop. Kanako reads it after a short pause—no tap needed. Selecting a word makes new readings wait until you tap away.</string>
     <string name="tutorial_preferences">Make it comfortable</string>
     <string name="tutorial_preferences_body">Try Kana or Romaji, size, color, and background in the preview.</string>
-    <string name="tutorial_open_preferences">Tap the Settings gear beside the language flag.</string>
+    <string name="tutorial_open_preferences">Tap the Settings gear beside the language button.</string>
     <string name="tutorial_setup">Let’s get ready</string>
     <string name="tutorial_setup_floating">Set up floating-reader access on Home.</string>
     <string name="tutorial_setup_camera">Tap %1$s to open the camera.</string>

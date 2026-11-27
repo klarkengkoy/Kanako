@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">你的 Kanako 账户</string>
+    <string name="account_welcome">用 Kanako 阅读</string>
+    <string name="account_intro">登录后可选择免费试用 7 天或购买付费方案。更换手机后仍可继续使用。</string>
+    <string name="account_google">使用 Google 继续</string>
+    <string name="account_trial_ends">免费试用 · %1$s结束</string>
+    <string name="account_paid">付费方案生效中</string>
+    <string name="account_monthly_active">月度方案生效中</string>
+    <string name="account_yearly_active">年度方案生效中</string>
+    <string name="account_lifetime">终身使用</string>
+    <string name="account_checking">正在检查你的账户…</string>
+    <string name="account_setup_needed">此版本暂不支持登录。请在新版本发布后更新。</string>
+    <string name="account_sign_in_failed">无法登录，请重试。</string>
+    <string name="account_connection_failed">无法更新账户状态，请重试。</string>
+    <string name="account_delete_failed">无法删除你的账户，尚未确认删除成功。请重试。</string>
+    <string name="account_retry">重试</string>
+    <string name="account_sign_out">退出登录</string>
+    <string name="account_delete">删除账户</string>
+    <string name="account_delete_title">删除你的 Kanako 账户？</string>
+    <string name="account_delete_body">你的 Kanako 账户及关联数据将按照隐私政策删除。你需要再次验证 Google 账户。此操作不会删除你的 Google 账户，也不会取消 Google Play 订阅。请在删除账户前管理订阅。</string>
+    <string name="account_delete_body_with_trial_history">你的 Kanako 账户及关联数据将被删除。为防止重复试用，我们会自收到此请求起保留编码后的账户标识及最初的试用日期，最多保留 12 个月。此记录不含姓名、电子邮件、截图或完整的购买记录。\n\n请再次验证 Google 账户以继续。删除 Kanako 账户不会删除你的 Google 账户，也不会取消 Google Play 订阅。请另行取消订阅以停止续订。</string>
+    <string name="account_delete_confirm">删除我的账户</string>
+    <string name="account_cancel">取消</string>
+    <string name="account_manage_subscription">在 Google Play 中管理</string>
+    <string name="account_restore">恢复购买</string>
+    <string name="account_privacy">隐私政策</string>
+    <string name="account_close">关闭</string>
+    <string name="account_open_failed">无法打开此页面。</string>
+    <string name="account_purchase_options">购买选项</string>
+    <string name="account_sign_in_intro">使用 Google 登录你的 Kanako 账户。</string>
+    <string name="account_test_login">审核人员登录</string>
+    <string name="account_test_username">电子邮件地址</string>
+    <string name="account_test_password">密码</string>
+    <string name="account_test_login_failed">电子邮件地址或密码不正确。</string>
+    <string name="account_test_session">审核人员账户</string>
+    <string name="account_trial_not_started">尚未开始试用</string>
+    <string name="account_trial_expired">试用已于%1$s结束</string>
+    <string name="account_status_checking">正在检查</string>
+    <string name="account_trial_active">免费试用</string>
+    <string name="account_status_expired">已到期</string>
+    <string name="account_valid_until">有效期至</string>
+    <string name="account_trial_end_label">试用结束时间</string>
+    <string name="account_trial_ended_label">试用已结束</string>
+</resources>

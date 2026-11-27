@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="purchase_title">ဝယ်ယူမှု ရွေးချယ်စရာများ</string>
+    <string name="purchase_intro">စမ်းသုံးနေစဉ် ငွေမဖြတ်ပါ၊ စာရင်းသွင်းမှု မစတင်ပါ။ Kanako ဖြင့် ဆက်ဖတ်မည့်နည်းကို ရွေးပါ။</string>
+    <string name="purchase_monthly">လစဉ်</string>
+    <string name="purchase_yearly">နှစ်စဉ်</string>
+    <string name="purchase_lifetime">တစ်သက်တာ</string>
+    <string name="purchase_monthly_description">ရံဖန်ရံခါ ဖတ်ရှုသူများ သို့မဟုတ် လစဉ် ပေးချေလိုသူများအတွက် သင့်တော်ပါသည်။</string>
+    <string name="purchase_yearly_description">တစ်နှစ်ပတ်လုံး ပုံမှန်ဖတ်ရှုသူများအတွက် သင့်တော်ပြီး တစ်နှစ်လျှင် တစ်ကြိမ် ပေးချေရပါသည်။</string>
+    <string name="purchase_monthly_price">တစ်လလျှင် %1$s</string>
+    <string name="purchase_yearly_price">တစ်နှစ်လျှင် %1$s</string>
+    <string name="purchase_lifetime_price">%1$s · တစ်ကြိမ်သာ ပေးချေရန်</string>
+    <string name="purchase_subscriptions_terms">လစဉ်နှင့် နှစ်စဉ်အစီအစဉ်များသည် Google Play တွင် မပယ်ဖျက်မချင်း အလိုအလျောက် သက်တမ်းတိုးပါသည်။ စျေးနှုန်းအပြည့်နှင့် ငွေတောင်းခံမည့်ကာလကို အထက်တွင် ပြပြီး မဝယ်မီ အတည်ပြုပါသည်။ အလိုအလျောက် သက်တမ်းတိုးခြင်းကို ပယ်ဖျက်ပါက ပေးချေထားသည့် ကာလကုန်ဆုံးသည်အထိ ဆက်လက် အသုံးပြုနိုင်ပါသည်။</string>
+    <string name="purchase_lifetime_terms">တစ်သက်တာအစီအစဉ်ကို တစ်ကြိမ်ဝယ်ပြီး Kanako ၏ အခပေး ဖတ်ရှုမှုများကို အမြဲ အသုံးပြုနိုင်ပါသည်။ သက်တမ်းတိုးခြင်း မရှိပါ။</string>
+    <string name="purchase_restore">ဝယ်ယူမှုများ ပြန်ရယူရန်</string>
+    <string name="purchase_manage">စာရင်းသွင်းမှု စီမံရန်</string>
+    <string name="purchase_help">အကူအညီ</string>
+    <string name="purchase_privacy">ကိုယ်ရေးလုံခြုံမှုမူဝါဒ</string>
+    <string name="purchase_close">ပိတ်ရန်</string>
+    <string name="purchase_continue">ဆက်ဖတ်ရန်</string>
+    <string name="purchase_access_ready">အခပေးလုပ်ဆောင်ချက်များကို သုံးနိုင်ပါပြီ။</string>
+    <string name="purchase_pending">ငွေပေးချေမှု မပြီးသေးပါ။ ပေးချေမှု အပြီးသတ်ပြီး အတည်ပြုပြီးမှ သုံးနိုင်ပါမည်။</string>
+    <string name="purchase_loading">Google Play ကို စစ်ဆေးနေပါသည်…</string>
+    <string name="purchase_verifying">သင့်ဝယ်ယူမှုကို အတည်ပြုနေပါသည်…</string>
+    <string name="purchase_unavailable">Google Play သုံး၍မရပါ။ အင်တာနက်ချိတ်ဆက်မှု စစ်ပြီး ပြန်စမ်းပါ။</string>
+    <string name="purchase_products_unavailable">အစီအစဉ်အချို့ကို ဤ Google Play အကောင့်ဖြင့် မရနိုင်ပါ။ နောက်မှ ပြန်စမ်းပါ။</string>
+    <string name="purchase_failed">ဝယ်ယူမှု အပြီးသတ်၍ မရပါ။ အသုံးပြုခွင့် အသစ် မဖွင့်ရသေးပါ။</string>
+    <string name="purchase_verification_failed">သင့်ဝယ်ယူမှုကို အတည်မပြုနိုင်သေးပါ။ ပြန်စမ်းရန် ဝယ်ယူမှုများ ပြန်ရယူရန်ကို ရွေးပါ။</string>
+    <string name="purchase_acknowledgement_failed">သင့်ဝယ်ယူမှုကို အတည်ပြုပြီးပါပြီ။ Google Play သို့ ပြန်အတည်ပြုရန် လိုပါသည်။ အင်တာနက်ချိတ်ထားစဉ် ဝယ်ယူမှုများ ပြန်ရယူပါ။</string>
+    <string name="purchase_none_found">ဤ Google Play အကောင့်အတွက် သက်ဝင်နေသော ဝယ်ယူမှု မတွေ့ပါ။</string>
+    <string name="purchase_retry">ပြန်စမ်းရန်</string>
+    <string name="purchase_option_unavailable">ဤ Google Play အကောင့်အတွက် မရနိုင်ပါ</string>
+    <string name="purchase_trial_offer">ဖတ်ရှုလုပ်ဆောင်ချက် အားလုံးကို 7ရက် စမ်းသုံးပါ။ ငွေပေးရန် မလိုပါ။ အလိုအလျောက် စာရင်းမသွင်းပါ။</string>
+    <string name="purchase_start_trial">7 ရက် အခမဲ့ စမ်းသုံးရန်</string>
+    <string name="purchase_continue_trial">အခမဲ့ ဆက်စမ်းသုံးရန်</string>
+    <string name="purchase_trial_active">သင် အခမဲ့ စမ်းသုံးနေပါသည်။ %1$s တွင် ပြီးဆုံးမည်။</string>
+    <string name="purchase_trial_ended">အခမဲ့ စမ်းသုံးကာလ ပြီးဆုံးသွားပါပြီ။ ဆက်ဖတ်ရန် အစီအစဉ်တစ်ခု ရွေးပါ။</string>
+    <string name="purchase_trial_failed">စမ်းသုံးမှုကို မစတင်နိုင်သေးပါ။ ပြန်စမ်းပါ။</string>
+</resources>

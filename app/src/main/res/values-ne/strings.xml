@@ -200,7 +200,7 @@
     <string name="tutorial_auto_scroll">स्वतः पढाइ मोड सक्रिय हुँदा यो नमुना स्क्रोल गरेर रोक्नुहोस्। केही बेरमा Kanako ले नछोई पढ्छ। कुनै शब्द छान्नुभयो भने बाहिर नछोएसम्म नयाँ पढाइ पर्खन्छ।</string>
     <string name="tutorial_preferences">पढ्न सजिलो बनाउनुहोस्</string>
     <string name="tutorial_preferences_body">पूर्वावलोकनमा Kana वा Romaji, आकार, रङ र पृष्ठभूमि प्रयास गर्नुहोस्।</string>
-    <string name="tutorial_open_preferences">भाषाको झन्डाको छेउमा रहेको सेटिङको गियरमा ट्याप गर्नुहोस्।</string>
+    <string name="tutorial_open_preferences">भाषाको बटनको छेउमा रहेको सेटिङको गियरमा ट्याप गर्नुहोस्।</string>
     <string name="tutorial_setup">तयारी गरौँ</string>
     <string name="tutorial_setup_floating">गृहपृष्ठमा फ्लोटिङ रिडरको पहुँच मिलाउनुहोस्।</string>
     <string name="tutorial_setup_camera">क्यामेरा खोल्न %1$s मा ट्याप गर्नुहोस्।</string>

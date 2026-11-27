@@ -1,9 +1,8 @@
 package com.smyddevstudio.kanako.ui.components
 
-import androidx.annotation.DrawableRes
+import android.icu.util.ULocale
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -29,7 +28,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -53,20 +51,36 @@ import java.util.Locale
 
 private enum class InterfaceLanguage(
     val tag: String,
-    val nativeName: String,
-    @param:DrawableRes val flag: Int
+    val nativeName: String
 ) {
-    ENGLISH("en", "English", R.drawable.flag_language_en),
-    JAPANESE("ja", "日本語", R.drawable.flag_language_ja),
-    FRENCH("fr", "Français", R.drawable.flag_language_fr),
-    ITALIAN("it", "Italiano", R.drawable.flag_language_it),
-    NEPALI("ne", "नेपाली", R.drawable.flag_language_ne),
-    FILIPINO("fil", "Filipino", R.drawable.flag_language_fil);
+    ENGLISH("en", "English"),
+    JAPANESE("ja", "日本語"),
+    FRENCH("fr", "Français"),
+    ITALIAN("it", "Italiano"),
+    NEPALI("ne", "नेपाली"),
+    FILIPINO("fil", "Filipino"),
+    CHINESE_SIMPLIFIED("zh-Hans", "简体中文"),
+    CHINESE_TRADITIONAL("zh-Hant", "繁體中文"),
+    INDONESIAN("id", "Bahasa Indonesia"),
+    KOREAN("ko", "한국어"),
+    THAI("th", "ไทย"),
+    VIETNAMESE("vi", "Tiếng Việt"),
+    BURMESE("my", "မြန်မာ"),
+    HINDI("hi", "हिन्दी");
 
     companion object {
         fun fromTag(tag: String): InterfaceLanguage? {
-            val language = Locale.forLanguageTag(tag).language.let { if (it == "tl") "fil" else it }
-            return entries.firstOrNull { it.tag == language }
+            val locale = Locale.forLanguageTag(tag)
+            val languageTag = when (locale.language) {
+                "tl" -> "fil"
+                "in" -> "id"
+                "zh" -> {
+                    val script = ULocale.addLikelySubtags(ULocale.forLocale(locale)).script
+                    "zh-$script"
+                }
+                else -> locale.language
+            }
+            return entries.firstOrNull { it.tag == languageTag }
         }
     }
 }
@@ -135,15 +149,11 @@ internal fun LanguagePickerContent(
                     stateDescription = menuState
                 }
         ) {
-            Box(Modifier.size(32.dp)) {
-                LanguageFlag(displayLanguage.flag, Modifier.align(Alignment.Center))
-                Icon(
-                    painter = painterResource(R.drawable.ic_language_dropdown),
-                    contentDescription = null,
-                    modifier = Modifier.align(Alignment.BottomEnd).size(12.dp)
-                        .background(MaterialTheme.colorScheme.surface, CircleShape)
-                )
-            }
+            Icon(
+                painter = painterResource(R.drawable.ic_language_globe),
+                contentDescription = null,
+                modifier = Modifier.size(24.dp)
+            )
         }
         DropdownMenu(
             expanded = expanded && enabled,
@@ -158,8 +168,7 @@ internal fun LanguagePickerContent(
         ) {
             InterfaceLanguage.entries.forEach { language ->
                 LanguageMenuItem(
-                    label = language.nativeName,
-                    flag = language.flag,
+                    language = language,
                     isSelected = selectedLanguage == language,
                     onClick = {
                         expanded = false
@@ -173,8 +182,7 @@ internal fun LanguagePickerContent(
 
 @Composable
 private fun LanguageMenuItem(
-    label: String,
-    @DrawableRes flag: Int,
+    language: InterfaceLanguage,
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -182,7 +190,7 @@ private fun LanguageMenuItem(
     DropdownMenuItem(
         text = {
             Text(
-                label,
+                language.nativeName,
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (isSelected) MaterialTheme.colorScheme.onSecondaryContainer
                     else MaterialTheme.colorScheme.onSurface
@@ -194,7 +202,6 @@ private fun LanguageMenuItem(
             .background(if (isSelected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .heightIn(min = 48.dp)
             .semantics { selected = isSelected },
-        leadingIcon = { LanguageFlag(flag) },
         trailingIcon = {
             if (isSelected) {
                 Icon(
@@ -205,19 +212,6 @@ private fun LanguageMenuItem(
             }
         },
         contentPadding = PaddingValues(horizontal = 12.dp)
-    )
-}
-
-@Composable
-private fun LanguageFlag(
-    @DrawableRes flag: Int,
-    modifier: Modifier = Modifier
-) {
-    Image(
-        painter = painterResource(flag),
-        contentDescription = null,
-        modifier = modifier.size(28.dp)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape)
     )
 }
 
@@ -245,7 +239,7 @@ private fun LanguageMenuPreview() {
         ) {
             Column(Modifier.widthIn(max = 320.dp).padding(vertical = 8.dp)) {
                 InterfaceLanguage.entries.forEach { language ->
-                    LanguageMenuItem(language.nativeName, language.flag, language == InterfaceLanguage.JAPANESE, {})
+                    LanguageMenuItem(language, language == InterfaceLanguage.CHINESE_TRADITIONAL, {})
                 }
             }
         }

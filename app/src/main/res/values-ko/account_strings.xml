@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">내 Kanako 계정</string>
+    <string name="account_welcome">Kanako로 읽기</string>
+    <string name="account_intro">로그인하면 7일 무료 체험이나 유료 요금제를 선택할 수 있고, 휴대전화를 바꿔도 계속 이용할 수 있습니다.</string>
+    <string name="account_google">Google로 계속</string>
+    <string name="account_trial_ends">무료 체험 · %1$s 종료</string>
+    <string name="account_paid">유료 요금제 이용 중</string>
+    <string name="account_monthly_active">월간 요금제 이용 중</string>
+    <string name="account_yearly_active">연간 요금제 이용 중</string>
+    <string name="account_lifetime">평생 이용</string>
+    <string name="account_checking">계정 확인 중…</string>
+    <string name="account_setup_needed">이 버전에서는 아직 로그인할 수 없습니다. 새 버전이 나오면 업데이트하세요.</string>
+    <string name="account_sign_in_failed">로그인할 수 없습니다. 다시 시도하세요.</string>
+    <string name="account_connection_failed">계정 상태를 업데이트할 수 없습니다. 다시 시도하세요.</string>
+    <string name="account_delete_failed">계정을 삭제할 수 없었습니다. 삭제 완료가 확인되지 않았습니다. 다시 시도하세요.</string>
+    <string name="account_retry">다시 시도</string>
+    <string name="account_sign_out">로그아웃</string>
+    <string name="account_delete">계정 삭제</string>
+    <string name="account_delete_title">Kanako 계정을 삭제할까요?</string>
+    <string name="account_delete_body">Kanako 계정과 관련 데이터는 개인정보 처리방침에 따라 삭제됩니다. Google 계정을 다시 확인해야 합니다. 이 작업으로 Google 계정이 삭제되거나 Google Play 구독이 취소되지는 않습니다. 계정 삭제 전에 구독을 관리하세요.</string>
+    <string name="account_delete_body_with_trial_history">Kanako 계정과 관련 데이터가 삭제됩니다. 무료 체험의 반복 사용을 막기 위해 이 요청일부터 최대 12개월 동안 코드화된 계정 식별자와 최초 체험 날짜를 보관합니다. 이 기록에는 이름, 이메일, 스크린샷 또는 전체 구매 기록이 포함되지 않습니다.\n\n계속하려면 Google 계정을 다시 확인하세요. 이 작업으로 Google 계정이 삭제되거나 Google Play 구독이 취소되지는 않습니다. 갱신을 중지하려면 구독을 별도로 취소하세요.</string>
+    <string name="account_delete_confirm">내 계정 삭제</string>
+    <string name="account_cancel">취소</string>
+    <string name="account_manage_subscription">Google Play에서 관리</string>
+    <string name="account_restore">구매 복원</string>
+    <string name="account_privacy">개인정보 처리방침</string>
+    <string name="account_close">닫기</string>
+    <string name="account_open_failed">이 페이지를 열 수 없습니다.</string>
+    <string name="account_purchase_options">구매 옵션</string>
+    <string name="account_sign_in_intro">Google로 Kanako 계정에 로그인하세요.</string>
+    <string name="account_test_login">검토자 로그인</string>
+    <string name="account_test_username">이메일 주소</string>
+    <string name="account_test_password">비밀번호</string>
+    <string name="account_test_login_failed">이메일 또는 비밀번호가 올바르지 않습니다.</string>
+    <string name="account_test_session">검토자 계정</string>
+    <string name="account_trial_not_started">체험 시작 전</string>
+    <string name="account_trial_expired">%1$s 체험 종료</string>
+    <string name="account_status_checking">확인 중</string>
+    <string name="account_trial_active">무료 체험</string>
+    <string name="account_status_expired">만료됨</string>
+    <string name="account_valid_until">유효 기간</string>
+    <string name="account_trial_end_label">체험 종료 예정</string>
+    <string name="account_trial_ended_label">체험 종료</string>
+</resources>

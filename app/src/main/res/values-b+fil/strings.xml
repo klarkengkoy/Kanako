@@ -200,7 +200,7 @@
     <string name="tutorial_auto_scroll">Kapag naka-on ang Auto read mode, i-scroll ang sample na ito at huminto. Pagkatapos ng maikling sandali, babasahin ito ni Kanako nang hindi mo kailangang mag-tap. Kapag pumili ka ng salita, maghihintay ang bagong pagbasa hanggang mag-tap ka sa labas.</string>
     <string name="tutorial_preferences">Gawing komportable ang pagbasa</string>
     <string name="tutorial_preferences_body">Subukan ang Kana o Romaji, laki, kulay, at background sa preview.</string>
-    <string name="tutorial_open_preferences">I-tap ang gear ng Mga setting sa tabi ng bandila ng wika.</string>
+    <string name="tutorial_open_preferences">I-tap ang gear ng Mga setting sa tabi ng button ng wika.</string>
     <string name="tutorial_setup">Maghanda muna tayo</string>
     <string name="tutorial_setup_floating">Ayusin ang access ng floating reader sa Home.</string>
     <string name="tutorial_setup_camera">I-tap ang %1$s para buksan ang camera.</string>

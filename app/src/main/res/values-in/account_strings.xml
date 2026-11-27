@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">Akun Kanako Anda</string>
+    <string name="account_welcome">Baca dengan Kanako</string>
+    <string name="account_intro">Masuk untuk memilih uji coba gratis tujuh hari atau paket berbayar dan tetap memiliki akses saat berganti ponsel.</string>
+    <string name="account_google">Lanjutkan dengan Google</string>
+    <string name="account_trial_ends">Uji coba gratis · berakhir %1$s</string>
+    <string name="account_paid">Paket berbayar aktif</string>
+    <string name="account_monthly_active">Paket bulanan aktif</string>
+    <string name="account_yearly_active">Paket tahunan aktif</string>
+    <string name="account_lifetime">Seumur hidup</string>
+    <string name="account_checking">Memeriksa akun…</string>
+    <string name="account_setup_needed">Fitur masuk belum tersedia di versi ini. Gunakan versi terbaru saat tersedia.</string>
+    <string name="account_sign_in_failed">Tidak dapat masuk. Coba lagi.</string>
+    <string name="account_connection_failed">Status akun tidak dapat diperbarui. Coba lagi.</string>
+    <string name="account_delete_failed">Akun tidak dapat dihapus. Penghapusan belum dikonfirmasi berhasil. Silakan coba lagi.</string>
+    <string name="account_retry">Coba lagi</string>
+    <string name="account_sign_out">Keluar</string>
+    <string name="account_delete">Hapus akun</string>
+    <string name="account_delete_title">Hapus akun Kanako Anda?</string>
+    <string name="account_delete_body">Akun Kanako dan data terkait akan dihapus sesuai kebijakan privasi. Anda akan mengonfirmasi kembali akun Google Anda. Tindakan ini tidak menghapus akun Google atau membatalkan langganan Google Play. Kelola langganan sebelum menghapus akun.</string>
+    <string name="account_delete_body_with_trial_history">Akun Kanako dan data terkait akan dihapus. Untuk mencegah uji coba gratis berulang, kami menyimpan pengenal akun berkode dan tanggal uji coba awal hingga 12 bulan sejak permintaan ini. Catatan ini tidak memuat nama, email, tangkapan layar, atau riwayat pembelian lengkap.\n\nKonfirmasi kembali akun Google untuk melanjutkan. Penghapusan tidak menghapus akun Google atau membatalkan langganan Google Play. Batalkan langganan secara terpisah untuk menghentikan perpanjangan.</string>
+    <string name="account_delete_confirm">Hapus akun saya</string>
+    <string name="account_cancel">Batal</string>
+    <string name="account_manage_subscription">Kelola di Google Play</string>
+    <string name="account_restore">Pulihkan pembelian</string>
+    <string name="account_privacy">Kebijakan privasi</string>
+    <string name="account_close">Tutup</string>
+    <string name="account_open_failed">Halaman ini tidak dapat dibuka.</string>
+    <string name="account_purchase_options">Opsi pembelian</string>
+    <string name="account_sign_in_intro">Masuk ke akun Kanako Anda dengan Google.</string>
+    <string name="account_test_login">Login peninjau</string>
+    <string name="account_test_username">Alamat email</string>
+    <string name="account_test_password">Sandi</string>
+    <string name="account_test_login_failed">Email atau sandi salah.</string>
+    <string name="account_test_session">Akun peninjau</string>
+    <string name="account_trial_not_started">Uji coba belum dimulai</string>
+    <string name="account_trial_expired">Uji coba berakhir %1$s</string>
+    <string name="account_status_checking">Memeriksa</string>
+    <string name="account_trial_active">Uji coba gratis</string>
+    <string name="account_status_expired">Kedaluwarsa</string>
+    <string name="account_valid_until">Berlaku hingga</string>
+    <string name="account_trial_end_label">Uji coba berakhir pada</string>
+    <string name="account_trial_ended_label">Uji coba berakhir</string>
+</resources>

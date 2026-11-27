@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_title">आपका Kanako खाता</string>
+    <string name="account_welcome">Kanako के साथ पढ़ें</string>
+    <string name="account_intro">सात दिन का मुफ़्त ट्रायल या कोई सशुल्क प्लान चुनने के लिए साइन इन करें। इससे फ़ोन बदलने पर भी आपकी पहुँच बनी रहेगी।</string>
+    <string name="account_google">Google से जारी रखें</string>
+    <string name="account_trial_ends">मुफ़्त ट्रायल · %1$s को खत्म</string>
+    <string name="account_paid">सशुल्क प्लान चालू है</string>
+    <string name="account_monthly_active">महीने वाला प्लान चालू है</string>
+    <string name="account_yearly_active">सालाना प्लान चालू है</string>
+    <string name="account_lifetime">आजीवन</string>
+    <string name="account_checking">आपके खाते की जाँच हो रही है…</string>
+    <string name="account_setup_needed">इस वर्शन में अभी साइन इन उपलब्ध नहीं है। नया वर्शन आने पर उसका इस्तेमाल करें।</string>
+    <string name="account_sign_in_failed">साइन इन नहीं हो सका। फिर कोशिश करें।</string>
+    <string name="account_connection_failed">खाते की स्थिति अपडेट नहीं हो सकी। फिर कोशिश करें।</string>
+    <string name="account_delete_failed">खाता नहीं मिटाया जा सका। खाता मिटाने की पुष्टि नहीं हुई है। फिर कोशिश करें।</string>
+    <string name="account_retry">फिर कोशिश करें</string>
+    <string name="account_sign_out">साइन आउट करें</string>
+    <string name="account_delete">खाता मिटाएँ</string>
+    <string name="account_delete_title">अपना Kanako खाता मिटाएँ?</string>
+    <string name="account_delete_body">आपका Kanako खाता और उससे जुड़ा डेटा निजता नीति के अनुसार मिटाया जाएगा। आपको अपने Google खाते की फिर से पुष्टि करनी होगी। इससे न आपका Google खाता मिटेगा, न Google Play की सदस्यता रद्द होगी। खाता मिटाने से पहले सदस्यता मैनेज करें।</string>
+    <string name="account_delete_body_with_trial_history">आपका Kanako खाता और उससे जुड़ा डेटा मिटाया जाएगा। बार-बार मुफ़्त ट्रायल लेने से रोकने के लिए हम खाते की कोड वाली पहचान और मूल ट्रायल की तारीखें इस अनुरोध से 12 महीने तक रखते हैं। इस रिकॉर्ड में आपका नाम, ईमेल, स्क्रीनशॉट या खरीदारी का पूरा रिकॉर्ड नहीं होता।\n\nजारी रखने के लिए अपने Google खाते की फिर से पुष्टि करें। खाता मिटाने से न Google खाता मिटेगा, न Google Play की सदस्यता रद्द होगी। सदस्यता का नवीनीकरण रोकने के लिए उसे अलग से रद्द करें।</string>
+    <string name="account_delete_confirm">मेरा खाता मिटाएँ</string>
+    <string name="account_cancel">रद्द करें</string>
+    <string name="account_manage_subscription">Google Play में मैनेज करें</string>
+    <string name="account_restore">खरीदारी बहाल करें</string>
+    <string name="account_privacy">निजता नीति</string>
+    <string name="account_close">बंद करें</string>
+    <string name="account_open_failed">यह पेज नहीं खुल सका।</string>
+    <string name="account_purchase_options">खरीदारी के विकल्प</string>
+    <string name="account_sign_in_intro">Google से अपने Kanako खाते में साइन इन करें।</string>
+    <string name="account_test_login">समीक्षक साइन इन</string>
+    <string name="account_test_username">ईमेल पता</string>
+    <string name="account_test_password">पासवर्ड</string>
+    <string name="account_test_login_failed">ईमेल या पासवर्ड गलत है।</string>
+    <string name="account_test_session">समीक्षक खाता</string>
+    <string name="account_trial_not_started">ट्रायल शुरू नहीं हुआ</string>
+    <string name="account_trial_expired">ट्रायल %1$s को खत्म हुआ</string>
+    <string name="account_status_checking">जाँच जारी है</string>
+    <string name="account_trial_active">मुफ़्त ट्रायल</string>
+    <string name="account_status_expired">समय खत्म हो गया</string>
+    <string name="account_valid_until">इस तारीख तक मान्य</string>
+    <string name="account_trial_end_label">ट्रायल खत्म होने की तारीख</string>
+    <string name="account_trial_ended_label">ट्रायल खत्म हुआ</string>
+</resources>

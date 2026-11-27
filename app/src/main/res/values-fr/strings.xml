@@ -200,7 +200,7 @@
     <string name="tutorial_auto_scroll">Avec le mode de lecture automatique activé, faites défiler ce texte, puis arrêtez-vous. Kanako le lit après une courte pause, sans toucher le bouton. Si vous sélectionnez un mot, il attend que vous touchiez ailleurs avant de relire.</string>
     <string name="tutorial_preferences">Adapter à votre confort</string>
     <string name="tutorial_preferences_body">Essayez Kana ou Romaji, la taille, la couleur et le fond dans l’aperçu.</string>
-    <string name="tutorial_open_preferences">Touchez l’engrenage des paramètres à côté du drapeau de langue.</string>
+    <string name="tutorial_open_preferences">Touchez l’engrenage des paramètres à côté du bouton de langue.</string>
     <string name="tutorial_setup">Préparons Kanako</string>
     <string name="tutorial_setup_floating">Configurez les accès du lecteur flottant sur l’accueil.</string>
     <string name="tutorial_setup_camera">Touchez %1$s pour ouvrir la caméra.</string>

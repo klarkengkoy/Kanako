@@ -6,4 +6,12 @@
     <locale android:name="it" />
     <locale android:name="ne" />
     <locale android:name="fil" />
+    <locale android:name="zh-Hans" />
+    <locale android:name="zh-Hant" />
+    <locale android:name="id" />
+    <locale android:name="ko" />
+    <locale android:name="th" />
+    <locale android:name="vi" />
+    <locale android:name="my" />
+    <locale android:name="hi" />
 </locale-config>
