@@ -4,7 +4,6 @@
     <string name="account_welcome">用 Kanako 閱讀</string>
     <string name="account_intro">登入後可選擇免費試用 7 天或購買付費方案。更換手機後仍可繼續使用。</string>
     <string name="account_google">使用 Google 繼續</string>
-    <string name="account_trial_ends">免費試用 · %1$s結束</string>
     <string name="account_paid">付費方案生效中</string>
     <string name="account_monthly_active">月度方案生效中</string>
     <string name="account_yearly_active">年度方案生效中</string>
@@ -35,7 +34,6 @@
     <string name="account_test_login_failed">電子郵件地址或密碼不正確。</string>
     <string name="account_test_session">審核人員帳戶</string>
     <string name="account_trial_not_started">尚未開始試用</string>
-    <string name="account_trial_expired">試用已于%1$s結束</string>
     <string name="account_status_checking">正在檢查</string>
     <string name="account_trial_active">免費試用</string>
     <string name="account_status_expired">已到期</string>

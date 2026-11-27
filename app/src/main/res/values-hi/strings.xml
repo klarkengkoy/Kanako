@@ -86,7 +86,6 @@
     <string name="preview_control">चुने हुए आकार में फ़्लोटिंग बटन</string>
     <string name="preferences_reading_appearance">दिखावट</string>
     <string name="preferences_floating_control">फ़्लोटिंग रीडर</string>
-    <string name="preferences_system">अनुमतियाँ और सहायता</string>
     <string name="preferences_privacy">निजता</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">टाइप करते समय फ़्लोटिंग बटन छिपाएँ।</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">सेटिंग में काना या रोमाजी, उच्चारण का आकार, रंग और पृष्ठभूमि चुनें। चुना गया आकार न्यूनतम है। अपने-आप दिखने वाले उच्चारण सिर्फ़ पर्याप्त जगह में दिखते हैं। उच्चारण वाले कांजी समूह हाइलाइट होते हैं, भले ही जगह कम हो। अपने-आप पढ़ने के मोड में उच्चारण देखने के लिए हाइलाइट किए कांजी पर टैप करें। बाकी टैप स्रोत ऐप तक पहुँचते हैं। चयन के दौरान अपडेट रुकता है और चुने हुए समूह, उसके उच्चारण या किसी और जगह पर टैप करने से फिर शुरू होता है। स्रोत स्क्रीन में बदलाव पुरानी हाइलाइट हटा सकता है। टैप करके पढ़ने के मोड में उच्चारण ऐप तक टैप पहुँचने से रोकते हैं। सिर्फ़ किसी समूह का उच्चारण देखने के लिए उसके हाइलाइट पर टैप करें। बाकी उच्चारण वापस लाने के लिए फिर टैप करें या खाली जगह पर टैप करें। उच्चारण हटाकर ऐप इस्तेमाल करने के लिए Kanako पर टैप करें। टाइप करते समय बटन छिपाने का विकल्प, कीबोर्ड दिखने पर Kanako को छिपाता है। कीबोर्ड या पासवर्ड फ़ील्ड दिखने पर स्क्रीनशॉट रुकते हैं, चाहे Kanako दिख रहा हो। स्थिर झलक सिर्फ़ दिखावट बताती है।</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">दोनों रीडर पर लागू। झलक सिर्फ़ दिखावट दिखाती है।</string>
-    <string name="privacy_access">निजता और स्क्रीन की अनुमति</string>
     <string name="help_floating">फ़्लोटिंग रीडर</string>
     <string name="help_troubleshooting">समस्या हल करें</string>
     <string name="how_start_title">फ़्लोटिंग रीडर शुरू करें</string>

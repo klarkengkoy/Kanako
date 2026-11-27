@@ -86,7 +86,6 @@
     <string name="preview_control">按所选尺寸显示的悬浮按钮</string>
     <string name="preferences_reading_appearance">外观</string>
     <string name="preferences_floating_control">悬浮阅读</string>
-    <string name="preferences_system">权限与帮助</string>
     <string name="preferences_privacy">隐私</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">输入时隐藏悬浮按钮。</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">在设置中可选择假名或罗马字，并调整注音大小、颜色和背景。所选大小是下限，只有空间足够才自动显示注音。有读音的汉字组会高亮，包括空间不足的组。自动阅读时可点击高亮文字查看读音，其他位置的触摸仍会传给来源应用。选中文字后自动刷新暂停，点击选中的文字、读音或其他位置可恢复。来源画面变化仍可能清除过时的高亮。点击阅读时，注音会拦截对来源应用的触摸。点击高亮组只显示该组读音，再点一次或点击空白处可恢复其他注音。点击 Kanako 可清除注音并继续使用应用。启用输入时隐藏按钮后，键盘显示时会隐藏 Kanako。检测到键盘或密码字段时，即使 Kanako 仍可见也会暂停截图。固定预览仅展示外观。</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">适用于两种阅读方式。预览仅展示外观。</string>
-    <string name="privacy_access">隐私和屏幕权限</string>
     <string name="help_floating">悬浮阅读</string>
     <string name="help_troubleshooting">问题排查</string>
     <string name="how_start_title">启动悬浮阅读</string>

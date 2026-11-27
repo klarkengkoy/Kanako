@@ -86,7 +86,6 @@
     <string name="preview_control">Bouton flottant à la taille choisie</string>
     <string name="preferences_reading_appearance">Apparence</string>
     <string name="preferences_floating_control">Lecteur flottant</string>
-    <string name="preferences_system">Accès et aide</string>
     <string name="preferences_privacy">Confidentialité</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">Masquer le bouton flottant pendant la saisie.</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">Choisissez les kana ou les romaji, la taille, la couleur et le fond dans les paramètres. La taille est un minimum ; les lectures automatiques apparaissent seulement là où il y a assez de place. Les groupes de kanji ayant une lecture sont surlignés, même dans les zones denses. En lecture automatique, touchez les kanji surlignés pour consulter leur lecture ; les gestes ailleurs atteignent l’application. Les mises à jour automatiques sont suspendues pendant la sélection et reprennent quand vous touchez le groupe sélectionné, sa lecture ou ailleurs. Un changement du contenu source peut toujours effacer les surlignages périmés. En lecture au toucher, les lectures bloquent les gestes vers l’application : touchez un groupe surligné pour afficher uniquement sa lecture, puis touchez-le à nouveau ou touchez une zone vide pour rétablir les autres lectures. Touchez Kanako pour effacer les lectures et utiliser à nouveau l’application. Masquer avec le clavier masque le personnage lorsque le clavier est visible. La capture est suspendue si un clavier ou un champ de mot de passe est détecté, même si le personnage reste visible. L’aperçu fixe montre uniquement l’apparence.</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">S’applique aux deux lecteurs. L’aperçu montre uniquement l’apparence.</string>
-    <string name="privacy_access">Confidentialité et accès à l’écran</string>
     <string name="help_floating">Lecteur flottant</string>
     <string name="help_troubleshooting">Dépannage</string>
     <string name="how_start_title">Démarrer le lecteur flottant</string>

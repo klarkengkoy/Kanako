@@ -86,7 +86,6 @@
     <string name="preview_control">按所選尺寸顯示的浮動按鈕</string>
     <string name="preferences_reading_appearance">外觀</string>
     <string name="preferences_floating_control">浮動閱讀</string>
-    <string name="preferences_system">權限與幫助</string>
     <string name="preferences_privacy">隱私</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">輸入時隱藏浮動按鈕。</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">在設定中可選擇假名或羅馬字，並調整注音大小、顏色和背景。所選大小是下限，只有空間足夠才自動顯示注音。有讀音的漢字組會醒目標示，包括空間不足的組。自動閱讀時可輕觸醒目標示文字查看讀音，其他位置的觸摸仍會傳給來源應用程式。選中文字後自動刷新暫停，輕觸選中的文字、讀音或其他位置可恢復。來源畫面變化仍可能清除過時的醒目標示。輕觸閱讀時，注音會攔截對來源應用程式的觸摸。輕觸醒目標示組只顯示該組讀音，再點一次或輕觸空白處可恢復其他注音。輕觸 Kanako 可清除注音並繼續使用應用程式。啟用輸入時隱藏按鈕後，鍵盤顯示時會隱藏 Kanako。偵測到鍵盤或密碼欄位時，即使 Kanako 仍可見也會暫停擷取畫面。固定預覽僅展示外觀。</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">適用於兩種閱讀方式。預覽僅展示外觀。</string>
-    <string name="privacy_access">隱私和螢幕權限</string>
     <string name="help_floating">浮動閱讀</string>
     <string name="help_troubleshooting">問題排查</string>
     <string name="how_start_title">啟動浮動閱讀</string>

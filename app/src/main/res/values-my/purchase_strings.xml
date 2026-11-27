@@ -13,7 +13,6 @@
     <string name="purchase_subscriptions_terms">လစဉ်နှင့် နှစ်စဉ်အစီအစဉ်များသည် Google Play တွင် မပယ်ဖျက်မချင်း အလိုအလျောက် သက်တမ်းတိုးပါသည်။ စျေးနှုန်းအပြည့်နှင့် ငွေတောင်းခံမည့်ကာလကို အထက်တွင် ပြပြီး မဝယ်မီ အတည်ပြုပါသည်။ အလိုအလျောက် သက်တမ်းတိုးခြင်းကို ပယ်ဖျက်ပါက ပေးချေထားသည့် ကာလကုန်ဆုံးသည်အထိ ဆက်လက် အသုံးပြုနိုင်ပါသည်။</string>
     <string name="purchase_lifetime_terms">တစ်သက်တာအစီအစဉ်ကို တစ်ကြိမ်ဝယ်ပြီး Kanako ၏ အခပေး ဖတ်ရှုမှုများကို အမြဲ အသုံးပြုနိုင်ပါသည်။ သက်တမ်းတိုးခြင်း မရှိပါ။</string>
     <string name="purchase_restore">ဝယ်ယူမှုများ ပြန်ရယူရန်</string>
-    <string name="purchase_manage">စာရင်းသွင်းမှု စီမံရန်</string>
     <string name="purchase_help">အကူအညီ</string>
     <string name="purchase_privacy">ကိုယ်ရေးလုံခြုံမှုမူဝါဒ</string>
     <string name="purchase_close">ပိတ်ရန်</string>

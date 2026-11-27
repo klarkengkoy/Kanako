@@ -13,7 +13,6 @@
     <string name="purchase_subscriptions_terms">I piani mensili e annuali si rinnovano automaticamente fino alla disdetta su Google Play. Il prezzo totale e il periodo di fatturazione sono indicati sopra e confermati prima dell’acquisto. Se annulli il rinnovo, mantieni l’accesso fino alla fine del periodo già pagato.</string>
     <string name="purchase_lifetime_terms">Il piano a vita offre accesso permanente alle funzioni di lettura a pagamento di Kanako con un solo pagamento. Non si rinnova.</string>
     <string name="purchase_restore">Ripristina acquisti</string>
-    <string name="purchase_manage">Gestisci abbonamento</string>
     <string name="purchase_help">Aiuto</string>
     <string name="purchase_privacy">Informativa sulla privacy</string>
     <string name="purchase_close">Chiudi</string>

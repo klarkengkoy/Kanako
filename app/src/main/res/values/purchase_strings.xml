@@ -13,7 +13,6 @@
     <string name="purchase_subscriptions_terms">Monthly and yearly plans renew automatically until cancelled in Google Play. The full price and billing period are shown above and confirmed before purchase. If you cancel renewal, you keep access until the end of the period you already paid for.</string>
     <string name="purchase_lifetime_terms">Lifetime is a one-time purchase for permanent access to Kanako’s paid reading features. It does not renew.</string>
     <string name="purchase_restore">Restore purchases</string>
-    <string name="purchase_manage">Manage subscription</string>
     <string name="purchase_help">Help</string>
     <string name="purchase_privacy">Privacy policy</string>
     <string name="purchase_close">Close</string>

@@ -13,7 +13,6 @@
     <string name="purchase_subscriptions_terms">Gói tháng và gói năm tự động gia hạn cho đến khi bị hủy trong Google Play. Toàn bộ giá và kỳ thanh toán được hiển thị ở trên và xác nhận trước khi mua. Nếu hủy gia hạn, bạn vẫn có thể sử dụng các tính năng trả phí cho đến hết kỳ đã thanh toán.</string>
     <string name="purchase_lifetime_terms">Gói trọn đời chỉ mua một lần để sử dụng vĩnh viễn tính năng đọc trả phí của Kanako. Gói này không gia hạn.</string>
     <string name="purchase_restore">Khôi phục giao dịch mua</string>
-    <string name="purchase_manage">Quản lý gói đăng ký</string>
     <string name="purchase_help">Trợ giúp</string>
     <string name="purchase_privacy">Chính sách quyền riêng tư</string>
     <string name="purchase_close">Đóng</string>

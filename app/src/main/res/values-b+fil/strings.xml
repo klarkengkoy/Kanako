@@ -86,7 +86,6 @@
     <string name="preview_control">Lumulutang na button sa napiling laki</string>
     <string name="preferences_reading_appearance">Hitsura</string>
     <string name="preferences_floating_control">Lumulutang na reader</string>
-    <string name="preferences_system">Access at tulong</string>
     <string name="preferences_privacy">Pagkapribado</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">Itago ang lumulutang na button habang nagta-type.</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">Pumili ng Kana o Romaji, laki, kulay, at background sa Mga setting. Minimum ang laki; awtomatikong lumalabas ang mga pagbasa kung may sapat na espasyo. Naka-highlight ang mga grupo ng kanji na may pagbasa, kahit siksikan. Sa awtomatikong pagbasa, i-tap ang naka-highlight na kanji para tingnan ang pagbasa nito; napupunta sa app ang mga tap sa ibang lugar. Naka-pause ang awtomatikong pag-refresh habang may napiling pagbasa at nagpapatuloy kapag na-tap ang napiling grupo, ang pagbasa nito, o ibang lugar. Kapag nagbago ang pinagmulang nilalaman, maaari pa ring alisin ang mga lumang highlight. Sa I-tap para magbasa, hinaharang ng mga pagbasa ang mga tap papunta sa app: i-tap ang naka-highlight na grupo para ipakita ang pagbasa nito lamang, pagkatapos ay i-tap itong muli o ang bakanteng lugar para ibalik ang ibang pagbasa. I-tap ang Kanako para alisin ang mga pagbasa at magamit muli ang app. Itinatago ng Itago kapag may keyboard ang karakter habang nakikita ang keyboard. Naka-pause ang pagkuha kapag may natukoy na keyboard o password field, kahit nakikita pa ang karakter. Hitsura lang ang ipinapakita ng nakapirming preview.</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">Para sa parehong reader. Hitsura lang ang ipinapakita ng preview.</string>
-    <string name="privacy_access">Pagkapribado at access sa screen</string>
     <string name="help_floating">Lumulutang na reader</string>
     <string name="help_troubleshooting">Paglutas ng problema</string>
     <string name="how_start_title">Simulan ang lumulutang na reader</string>

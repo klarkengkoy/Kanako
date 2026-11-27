@@ -9,8 +9,8 @@ internal fun tutorialSampleSpans(
 ): List<RecognizedTextSpan>? {
     val sampleIndices = sampleText.indices.filter { !sampleText[it].isWhitespace() }
     val lineIndices = text.indices.filter { !text[it].isWhitespace() }
-    val source = sampleIndices.map { sampleText[it] }.joinToString("")
-    val recognized = lineIndices.map { text[it] }.joinToString("")
+    val source = sampleIndices.joinToString("") { sampleText[it].toString() }
+    val recognized = lineIndices.joinToString("") { text[it].toString() }
     if (recognized.isEmpty()) return null
     val start = source.indexOf(recognized)
     if (start < 0 || source.indexOf(recognized, start + 1) >= 0) return null

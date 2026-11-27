@@ -4,7 +4,6 @@
     <string name="account_welcome">Kanako के साथ पढ़ें</string>
     <string name="account_intro">सात दिन का मुफ़्त ट्रायल या कोई सशुल्क प्लान चुनने के लिए साइन इन करें। इससे फ़ोन बदलने पर भी आपकी पहुँच बनी रहेगी।</string>
     <string name="account_google">Google से जारी रखें</string>
-    <string name="account_trial_ends">मुफ़्त ट्रायल · %1$s को खत्म</string>
     <string name="account_paid">सशुल्क प्लान चालू है</string>
     <string name="account_monthly_active">महीने वाला प्लान चालू है</string>
     <string name="account_yearly_active">सालाना प्लान चालू है</string>
@@ -35,7 +34,6 @@
     <string name="account_test_login_failed">ईमेल या पासवर्ड गलत है।</string>
     <string name="account_test_session">समीक्षक खाता</string>
     <string name="account_trial_not_started">ट्रायल शुरू नहीं हुआ</string>
-    <string name="account_trial_expired">ट्रायल %1$s को खत्म हुआ</string>
     <string name="account_status_checking">जाँच जारी है</string>
     <string name="account_trial_active">मुफ़्त ट्रायल</string>
     <string name="account_status_expired">समय खत्म हो गया</string>

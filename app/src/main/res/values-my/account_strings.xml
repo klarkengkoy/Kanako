@@ -4,7 +4,6 @@
     <string name="account_welcome">Kanako ဖြင့် ဖတ်ပါ</string>
     <string name="account_intro">ခုနစ်ရက် အခမဲ့ စမ်းသုံးမှု သို့မဟုတ် အခပေးအစီအစဉ် ရွေးရန်နှင့် ဖုန်းပြောင်းသည့်အခါ အသုံးပြုခွင့် ဆက်ရှိရန် အကောင့်ဝင်ပါ။</string>
     <string name="account_google">Google ဖြင့် ဆက်လုပ်ရန်</string>
-    <string name="account_trial_ends">အခမဲ့ စမ်းသုံးမှု · %1$s တွင် ပြီးဆုံးမည်</string>
     <string name="account_paid">အခပေးအစီအစဉ် အသက်ဝင်သည်</string>
     <string name="account_monthly_active">လစဉ်အစီအစဉ် အသက်ဝင်သည်</string>
     <string name="account_yearly_active">နှစ်စဉ်အစီအစဉ် အသက်ဝင်သည်</string>
@@ -35,7 +34,6 @@
     <string name="account_test_login_failed">အီးမေးလ် သို့မဟုတ် စကားဝှက် မှားနေပါသည်။</string>
     <string name="account_test_session">သုံးသပ်သူ အကောင့်</string>
     <string name="account_trial_not_started">စမ်းသုံးမှု မစရသေးပါ</string>
-    <string name="account_trial_expired">စမ်းသုံးမှု %1$s တွင် ပြီးဆုံးခဲ့သည်</string>
     <string name="account_status_checking">စစ်ဆေးနေသည်</string>
     <string name="account_trial_active">အခမဲ့ စမ်းသုံးမှု</string>
     <string name="account_status_expired">သက်တမ်းကုန်ပြီ</string>

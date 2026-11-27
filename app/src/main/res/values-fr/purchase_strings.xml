@@ -13,7 +13,6 @@
     <string name="purchase_subscriptions_terms">Les formules mensuelles et annuelles sont renouvelées automatiquement jusqu’à leur résiliation dans Google Play. Le prix total et la période de facturation figurent ci-dessus et sont confirmés avant l’achat. Si vous annulez le renouvellement, vous gardez votre accès jusqu’à la fin de la période déjà payée.</string>
     <string name="purchase_lifetime_terms">L’offre à vie donne un accès permanent aux fonctions de lecture payantes de Kanako avec un seul paiement. Elle ne se renouvelle pas.</string>
     <string name="purchase_restore">Restaurer les achats</string>
-    <string name="purchase_manage">Gérer l’abonnement</string>
     <string name="purchase_help">Aide</string>
     <string name="purchase_privacy">Politique de confidentialité</string>
     <string name="purchase_close">Fermer</string>

@@ -86,7 +86,6 @@
     <string name="preview_control">ปุ่มลอยตามขนาดที่เลือก</string>
     <string name="preferences_reading_appearance">รูปแบบ</string>
     <string name="preferences_floating_control">ตัวอ่านลอย</string>
-    <string name="preferences_system">สิทธิ์และความช่วยเหลือ</string>
     <string name="preferences_privacy">ความเป็นส่วนตัว</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">ซ่อนปุ่มลอยขณะพิมพ์</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">เลือกคานะหรือโรมาจิ ขนาด สี และพื้นหลังในการตั้งค่า ขนาดที่เลือกเป็นค่าต่ำสุด คำอ่านอัตโนมัติจะปรากฏเมื่อมีพื้นที่พอ ไฮไลต์แสดงกลุ่มคันจิที่มีคำอ่านแม้พื้นที่ไม่พอ ในโหมดอ่านอัตโนมัติ ให้แตะคันจิที่ไฮไลต์เพื่อดูคำอ่าน การแตะที่อื่นจะส่งไปยังแอปต้นทาง ระบบพักการอัปเดตอัตโนมัติขณะเลือกและทำงานต่อเมื่อแตะกลุ่มที่เลือก คำอ่าน หรือที่อื่น การเปลี่ยนแปลงของหน้าจอต้นทางยังล้างไฮไลต์เก่าได้ ในโหมดแตะเพื่ออ่าน คำอ่านจะกั้นการแตะในแอป แตะกลุ่มที่ไฮไลต์เพื่อดูเฉพาะคำอ่านของกลุ่มนั้น แล้วแตะซ้ำหรือแตะพื้นที่ว่างเพื่อคืนคำอ่านอื่น แตะ Kanako เพื่อล้างและใช้แอปต่อ ตัวเลือกซ่อนปุ่มขณะพิมพ์จะซ่อน Kanako เมื่อแป้นพิมพ์ปรากฏ ระบบพักการจับภาพเมื่อตรวจพบแป้นพิมพ์หรือช่องรหัสผ่านแม้ยังเห็น Kanako ตัวอย่างคงที่แสดงเฉพาะรูปแบบ</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">ใช้กับตัวอ่านทั้งสอง ตัวอย่างแสดงเฉพาะรูปแบบ</string>
-    <string name="privacy_access">ความเป็นส่วนตัวและสิทธิ์อ่านหน้าจอ</string>
     <string name="help_floating">ตัวอ่านลอย</string>
     <string name="help_troubleshooting">การแก้ปัญหา</string>
     <string name="how_start_title">เริ่มตัวอ่านลอย</string>

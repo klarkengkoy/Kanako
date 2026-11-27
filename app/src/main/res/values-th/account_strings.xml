@@ -4,7 +4,6 @@
     <string name="account_welcome">อ่านด้วย Kanako</string>
     <string name="account_intro">ลงชื่อเข้าใช้เพื่อเลือกทดลองใช้ฟรีเจ็ดวันหรือเลือกแพ็กเกจแบบชำระเงิน และรักษาสิทธิ์เมื่อเปลี่ยนโทรศัพท์</string>
     <string name="account_google">ดำเนินการต่อด้วย Google</string>
-    <string name="account_trial_ends">ทดลองใช้ฟรี · สิ้นสุด %1$s</string>
     <string name="account_paid">แพ็กเกจแบบชำระเงินใช้งานอยู่</string>
     <string name="account_monthly_active">แพ็กเกจรายเดือนใช้งานอยู่</string>
     <string name="account_yearly_active">แพ็กเกจรายปีใช้งานอยู่</string>
@@ -35,7 +34,6 @@
     <string name="account_test_login_failed">อีเมลหรือรหัสผ่านไม่ถูกต้อง</string>
     <string name="account_test_session">บัญชีผู้ตรวจสอบ</string>
     <string name="account_trial_not_started">ยังไม่เริ่มทดลองใช้</string>
-    <string name="account_trial_expired">การทดลองใช้สิ้นสุดเมื่อ %1$s</string>
     <string name="account_status_checking">กำลังตรวจสอบ</string>
     <string name="account_trial_active">ทดลองใช้ฟรี</string>
     <string name="account_status_expired">หมดอายุ</string>

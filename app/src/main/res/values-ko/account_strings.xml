@@ -4,7 +4,6 @@
     <string name="account_welcome">Kanako로 읽기</string>
     <string name="account_intro">로그인하면 7일 무료 체험이나 유료 요금제를 선택할 수 있고, 휴대전화를 바꿔도 계속 이용할 수 있습니다.</string>
     <string name="account_google">Google로 계속</string>
-    <string name="account_trial_ends">무료 체험 · %1$s 종료</string>
     <string name="account_paid">유료 요금제 이용 중</string>
     <string name="account_monthly_active">월간 요금제 이용 중</string>
     <string name="account_yearly_active">연간 요금제 이용 중</string>
@@ -35,7 +34,6 @@
     <string name="account_test_login_failed">이메일 또는 비밀번호가 올바르지 않습니다.</string>
     <string name="account_test_session">검토자 계정</string>
     <string name="account_trial_not_started">체험 시작 전</string>
-    <string name="account_trial_expired">%1$s 체험 종료</string>
     <string name="account_status_checking">확인 중</string>
     <string name="account_trial_active">무료 체험</string>
     <string name="account_status_expired">만료됨</string>

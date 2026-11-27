@@ -85,7 +85,6 @@
     <string name="preview_control">選択した大きさのフローティングボタン</string>
     <string name="preferences_reading_appearance">見た目</string>
     <string name="preferences_floating_control">フローティングリーダー</string>
-    <string name="preferences_system">アクセスとヘルプ</string>
     <string name="preferences_privacy">プライバシー</string>
     <string name="preferences_keyboard_check">キーボード表示中にボタンを隠します。</string>
     <string name="preferences_title">設定</string>
@@ -148,7 +147,6 @@
     <string name="how_preferences">設定でかな・ローマ字、読みの大きさ・色・背景を選べます。大きさは最小値で、余白がある場所にだけ読みを自動表示します。読みのある漢字は、混み合った場所も語のまとまりごとに強調表示します。自動モードでは強調表示された漢字をタップして読みを確認でき、他の場所へのタップは下のアプリに届きます。選択中は自動更新を一時停止し、同じ語、その読み、または他の場所をタップすると再開します。読み取り元の内容が変わると、古い強調表示は消えることがあります。タップで読むモードでは、読みの表示中は下のアプリへのタップを遮断します。強調表示された語をタップすると、その読みだけを表示します。同じ語か何もない場所をタップすると他の読みも表示します。Kanakoをタップして読みを消すと、アプリを再び操作できます。「入力中はボタンを隠す」はキーボード表示中にボタンを隠します。ボタンを表示していても、キーボードやパスワード欄の検出中は撮影を停止します。固定プレビューは見た目のみを示します。</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">両方のリーダーに適用されます。プレビューは見た目のみを示します。</string>
-    <string name="privacy_access">プライバシーと画面へのアクセス</string>
     <string name="help_floating">フローティングリーダー</string>
     <string name="help_troubleshooting">困ったときは</string>
     <string name="how_start_title">リーダーを表示する</string>

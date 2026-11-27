@@ -13,7 +13,6 @@
     <string name="purchase_subscriptions_terms">月度和年度订阅会自动续订，直至你在 Google Play 中取消。全额价格和计费周期如上所示，购买前会再次确认。取消续订后，您仍可使用付费功能，直到已付费周期结束。</string>
     <string name="purchase_lifetime_terms">终身方案只需付费一次，即可永久使用 Kanako 的付费阅读功能。此方案不会续订。</string>
     <string name="purchase_restore">恢复购买</string>
-    <string name="purchase_manage">管理订阅</string>
     <string name="purchase_help">帮助</string>
     <string name="purchase_privacy">隐私政策</string>
     <string name="purchase_close">关闭</string>

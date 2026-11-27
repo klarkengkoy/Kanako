@@ -4,7 +4,6 @@
     <string name="account_welcome">Baca dengan Kanako</string>
     <string name="account_intro">Masuk untuk memilih uji coba gratis tujuh hari atau paket berbayar dan tetap memiliki akses saat berganti ponsel.</string>
     <string name="account_google">Lanjutkan dengan Google</string>
-    <string name="account_trial_ends">Uji coba gratis · berakhir %1$s</string>
     <string name="account_paid">Paket berbayar aktif</string>
     <string name="account_monthly_active">Paket bulanan aktif</string>
     <string name="account_yearly_active">Paket tahunan aktif</string>
@@ -35,7 +34,6 @@
     <string name="account_test_login_failed">Email atau sandi salah.</string>
     <string name="account_test_session">Akun peninjau</string>
     <string name="account_trial_not_started">Uji coba belum dimulai</string>
-    <string name="account_trial_expired">Uji coba berakhir %1$s</string>
     <string name="account_status_checking">Memeriksa</string>
     <string name="account_trial_active">Uji coba gratis</string>
     <string name="account_status_expired">Kedaluwarsa</string>

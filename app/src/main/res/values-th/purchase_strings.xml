@@ -13,7 +13,6 @@
     <string name="purchase_subscriptions_terms">แพ็กเกจรายเดือนและรายปีต่ออายุอัตโนมัติจนกว่าจะยกเลิกใน Google Play ราคาเต็มและรอบการเรียกเก็บเงินแสดงอยู่ด้านบนและจะได้รับการยืนยันก่อนซื้อ หากยกเลิกการต่ออายุ คุณยังใช้งานได้จนถึงสิ้นสุดรอบที่ชำระเงินแล้ว</string>
     <string name="purchase_lifetime_terms">แพ็กเกจตลอดชีพซื้อครั้งเดียวเพื่อใช้ฟีเจอร์การอ่านแบบชำระเงินของ Kanako ได้ถาวร ไม่มีการต่ออายุ</string>
     <string name="purchase_restore">กู้คืนการซื้อ</string>
-    <string name="purchase_manage">จัดการการสมัครใช้บริการ</string>
     <string name="purchase_help">ความช่วยเหลือ</string>
     <string name="purchase_privacy">นโยบายความเป็นส่วนตัว</string>
     <string name="purchase_close">ปิด</string>

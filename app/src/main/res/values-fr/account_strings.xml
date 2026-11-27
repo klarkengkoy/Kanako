@@ -4,7 +4,6 @@
     <string name="account_welcome">Lisez avec Kanako</string>
     <string name="account_intro">Connectez-vous pour choisir un essai gratuit de sept jours ou une formule payante, et conserver votre accès sur un autre téléphone.</string>
     <string name="account_google">Continuer avec Google</string>
-    <string name="account_trial_ends">Essai gratuit · fin : %1$s</string>
     <string name="account_paid">Forfait payant actif</string>
     <string name="account_monthly_active">Forfait mensuel actif</string>
     <string name="account_yearly_active">Forfait annuel actif</string>
@@ -35,7 +34,6 @@
     <string name="account_test_login_failed">Adresse e-mail ou mot de passe incorrect.</string>
     <string name="account_test_session">Compte d’évaluation</string>
     <string name="account_trial_not_started">Essai non commencé</string>
-    <string name="account_trial_expired">Essai terminé le %1$s</string>
     <string name="account_status_checking">Vérification</string>
     <string name="account_trial_active">Essai gratuit</string>
     <string name="account_status_expired">Expiré</string>

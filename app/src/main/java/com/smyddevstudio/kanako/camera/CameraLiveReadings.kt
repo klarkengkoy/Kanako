@@ -87,7 +87,7 @@ internal class CameraLiveReadings {
             matches[index]?.let { fresh(it, old) }
                 ?: if (keepMissing(old)) held(old) else old.copy(visibleUntil = Long.MIN_VALUE)
         }
-        val additions = candidates.filter { it.count >= 2 }.mapNotNull { takeMatch(available, it.line) }
+        val additions = candidates.mapNotNull { if (it.count >= 2) takeMatch(available, it.line) else null }
         val lastChange = lastContentChange
         val publish = additions.isNotEmpty() && (lastChange == null || now - lastChange >= CAMERA_TEXT_UPDATE_INTERVAL_MS)
         if (publish) {
@@ -97,7 +97,7 @@ internal class CameraLiveReadings {
         return visibleLines()
     }
 
-    private fun visibleLines() = content.filter { it.visibleUntil != Long.MIN_VALUE }.map { it.line }
+    private fun visibleLines() = content.mapNotNull { if (it.visibleUntil != Long.MIN_VALUE) it.line else null }
 
     private fun takeMatch(available: MutableList<CameraReadingLine>, line: CameraReadingLine): CameraReadingLine? {
         val match = available.filter { matches(line, it) }.minByOrNull { distance(line.trackingBounds, it.trackingBounds) }

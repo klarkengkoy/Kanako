@@ -86,7 +86,6 @@
     <string name="preview_control">Tombol mengambang dengan ukuran terpilih</string>
     <string name="preferences_reading_appearance">Tampilan</string>
     <string name="preferences_floating_control">Pembaca mengambang</string>
-    <string name="preferences_system">Akses dan bantuan</string>
     <string name="preferences_privacy">Privasi</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">Sembunyikan tombol mengambang saat mengetik.</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">Di Setelan, pilih Kana atau Romaji, ukuran, warna, dan latar. Ukuran terpilih adalah batas minimum. Cara baca otomatis hanya muncul jika ruangnya cukup. Sorotan menandai kelompok kanji dengan cara baca, termasuk yang tempatnya sempit. Dalam mode baca otomatis, ketuk kanji yang disorot untuk melihat cara bacanya. Sentuhan di tempat lain diteruskan ke aplikasi. Pembaruan otomatis dijeda selama pemilihan dan dilanjutkan ketika Anda mengetuk kelompok terpilih, cara bacanya, atau tempat lain. Perubahan tampilan sumber tetap bisa menghapus sorotan lama. Dalam mode Ketuk untuk Baca, anotasi menahan sentuhan ke aplikasi. Ketuk kelompok yang disorot untuk melihat cara bacanya saja, lalu ketuk lagi atau ketuk ruang kosong untuk mengembalikan anotasi lain. Ketuk Kanako untuk menghapus anotasi dan menggunakan aplikasi lagi. Opsi sembunyikan tombol saat mengetik menyembunyikan Kanako ketika keyboard terlihat. Tangkapan dijeda ketika keyboard atau kolom sandi terdeteksi, meskipun Kanako tetap terlihat. Pratinjau tetap hanya menunjukkan tampilan.</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">Berlaku untuk kedua pembaca. Pratinjau hanya menunjukkan tampilan.</string>
-    <string name="privacy_access">Privasi dan akses layar</string>
     <string name="help_floating">Pembaca mengambang</string>
     <string name="help_troubleshooting">Pemecahan masalah</string>
     <string name="how_start_title">Mulai pembaca mengambang</string>

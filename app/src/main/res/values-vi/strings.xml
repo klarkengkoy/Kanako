@@ -86,7 +86,6 @@
     <string name="preview_control">Nút nổi ở kích thước đã chọn</string>
     <string name="preferences_reading_appearance">Giao diện</string>
     <string name="preferences_floating_control">Trình đọc nổi</string>
-    <string name="preferences_system">Quyền truy cập và trợ giúp</string>
     <string name="preferences_privacy">Quyền riêng tư</string>
     <string name="preview_sample_text"><annotation reading="ニホンゴ">日本語</annotation>を<annotation reading="ヨム">読む</annotation></string>
     <string name="preferences_keyboard_check">Ẩn nút nổi khi nhập liệu.</string>
@@ -149,7 +148,6 @@
     <string name="how_preferences">Trong Cài đặt, chọn Kana hoặc Romaji, cỡ chữ, màu và nền. Cỡ đã chọn là mức tối thiểu. Cách đọc tự động chỉ hiện khi đủ chỗ. Dấu đánh dấu các nhóm kanji có cách đọc, kể cả khi thiếu chỗ. Trong chế độ đọc tự động, chạm kanji được đánh dấu để xem cách đọc. Thao tác chạm ở nơi khác được chuyển đến ứng dụng nguồn. Cập nhật tự động tạm dừng khi có lựa chọn và tiếp tục khi bạn chạm nhóm đã chọn, cách đọc của nhóm hoặc chỗ khác. Thay đổi trên màn hình nguồn vẫn có thể xóa các dấu cũ. Trong chế độ Chạm để đọc, cách đọc chặn thao tác chạm vào ứng dụng. Chạm nhóm được đánh dấu để chỉ hiện cách đọc của nhóm đó, rồi chạm lại hoặc chạm vùng trống để hiện lại các chú thích khác. Chạm Kanako để xóa chú thích và dùng lại ứng dụng. Tùy chọn ẩn nút khi nhập liệu sẽ ẩn Kanako khi bàn phím xuất hiện. Tính năng chụp tạm dừng nếu phát hiện bàn phím hay ô mật khẩu, kể cả khi Kanako vẫn hiển thị. Bản xem trước cố định chỉ minh họa giao diện.</string>
     <string name="preview_sample_short"><annotation reading="ニホンゴ">日本語</annotation></string>
     <string name="preferences_appearance_summary">Áp dụng cho cả hai trình đọc. Bản xem trước chỉ minh họa giao diện.</string>
-    <string name="privacy_access">Quyền riêng tư và quyền đọc màn hình</string>
     <string name="help_floating">Trình đọc nổi</string>
     <string name="help_troubleshooting">Khắc phục sự cố</string>
     <string name="how_start_title">Khởi động trình đọc nổi</string>
