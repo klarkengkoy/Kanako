@@ -7,6 +7,7 @@ internal object ReadingAccess {
         accountCheck = check
     }
 
-    fun allowedNow(): Boolean =
-        accountCheck?.invoke() == true
+    // TODO: Restore paywall enforcement for production release by returning `accountCheck?.invoke() == true`
+    fun allowedNow(): Boolean = true
+    // accountCheck?.invoke() == true
 }
