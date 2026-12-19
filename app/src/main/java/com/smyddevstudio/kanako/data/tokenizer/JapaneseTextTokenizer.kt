@@ -38,9 +38,12 @@ class JapaneseTextTokenizer internal constructor(
             "びゃ" to "bya", "びゅ" to "byu", "びょ" to "byo",
             "ぴゃ" to "pya", "ぴゅ" to "pyu", "ぴょ" to "pyo",
             "しぇ" to "she", "ちぇ" to "che", "つぁ" to "tsa", "つぇ" to "tse", "つぉ" to "tso",
-            "ふぁ" to "fa", "ふぃ" to "fi", "ふぇ" to "fe", "ふぉ" to "fo",
+            "ふぁ" to "fa", "ふぃ" to "fi", "ふぇ" to "fe", "ふぉ" to "fo", "ふゅ" to "fyu",
             "じぇ" to "je", "てぃ" to "ti", "でぃ" to "di", "でゅ" to "dyu",
-            "うぃ" to "wi", "うぇ" to "we", "うぉ" to "wo", "くぁ" to "kwa"
+            "うぃ" to "wi", "うぇ" to "we", "うぉ" to "wo", "くぁ" to "kwa",
+            "くぃ" to "kwi", "くぇ" to "kwe", "くぉ" to "kwo",
+            "ゔぁ" to "va", "ゔぃ" to "vi", "ゔぇ" to "ve", "ゔぉ" to "vo", "ゔゅ" to "vyu",
+            "つぃ" to "tsi", "とぅ" to "tu", "どぅ" to "du", "いぇ" to "ye"
         )
 
         private val MONOGRAPHS = mapOf(
@@ -59,8 +62,123 @@ class JapaneseTextTokenizer internal constructor(
             "だ" to "da", "ぢ" to "ji", "づ" to "zu", "で" to "de", "ど" to "do",
             "ば" to "ba", "び" to "bi", "ぶ" to "bu", "べ" to "be", "ぼ" to "bo",
             "ぱ" to "pa", "ぴ" to "pi", "ぷ" to "pu", "ぺ" to "pe", "ぽ" to "po",
+            "ゔ" to "vu",
             "ぁ" to "a", "ぃ" to "i", "ぅ" to "u", "ぇ" to "e", "ぉ" to "o"
         )
+
+        fun formatReading(rawReading: String, scriptType: ScriptType): String {
+            val hiragana = katakanaToHiragana(rawReading)
+            return when (scriptType) {
+                ScriptType.KANA -> hiragana
+                ScriptType.ROMAJI -> kanaToRomaji(hiragana)
+            }
+        }
+
+        fun katakanaToHiragana(katakana: String): String {
+            return katakana.map { char ->
+                if (char in '\u30A1'..'\u30F6') {
+                    (char.code - 0x60).toChar()
+                } else {
+                    char
+                }
+            }.joinToString("")
+        }
+
+        fun hiraganaToKatakana(hiragana: String): String {
+            return hiragana.map { char ->
+                if (char in '\u3041'..'\u3096') {
+                    (char.code + 0x60).toChar()
+                } else {
+                    char
+                }
+            }.joinToString("")
+        }
+
+        fun kanaToRomaji(hiraganaInput: String): String {
+            val hiragana = katakanaToHiragana(hiraganaInput)
+            val sb = StringBuilder()
+            var i = 0
+            val len = hiragana.length
+
+            while (i < len) {
+                val char = hiragana[i]
+
+                if (char == 'ん' && i + 1 < len && hiragana[i + 1] in "あいうえおやゆよ") {
+                    sb.append("n'")
+                    i++
+                    continue
+                }
+
+                // Sokuon check (っ / ッ)
+                if (char == 'っ' || char == 'ッ') {
+                    val nextRomaji = getNextRomaji(hiragana, i + 1)
+                    if (!nextRomaji.isNullOrEmpty()) {
+                        if (nextRomaji.startsWith("ch")) {
+                            sb.append('t')
+                        } else {
+                            val firstChar = nextRomaji[0]
+                            if (firstChar in 'a'..'z') {
+                                sb.append(firstChar)
+                            }
+                        }
+                    }
+                    i++
+                    continue
+                }
+
+                // Check 2-character digraph
+                if (i + 1 < len) {
+                    val pair = hiragana.substring(i, i + 2)
+                    val romajiPair = DIGRAPHS[pair]
+                    if (romajiPair != null) {
+                        sb.append(romajiPair)
+                        i += 2
+                        continue
+                    }
+                }
+
+                // Check 1-character monograph
+                val single = char.toString()
+                val romajiSingle = MONOGRAPHS[single]
+                if (romajiSingle != null) {
+                    sb.append(romajiSingle)
+                    i++
+                    continue
+                }
+
+                // Chōonpu 'ー'
+                if (char == 'ー') {
+                    if (sb.isNotEmpty()) {
+                        val lastChar = sb.last()
+                        if (lastChar in listOf('a', 'e', 'i', 'o', 'u')) {
+                            sb.append(lastChar)
+                        } else {
+                            sb.append('-')
+                        }
+                    } else {
+                        sb.append('-')
+                    }
+                    i++
+                    continue
+                }
+
+                // Fallback for symbols/punctuation/latin
+                sb.append(char)
+                i++
+            }
+
+            return sb.toString()
+        }
+
+        private fun getNextRomaji(text: String, startIndex: Int): String? {
+            if (startIndex >= text.length) return null
+            if (startIndex + 1 < text.length) {
+                val pair = text.substring(startIndex, startIndex + 2)
+                if (DIGRAPHS.containsKey(pair)) return DIGRAPHS[pair]
+            }
+            val single = text[startIndex].toString()
+            return MONOGRAPHS[single]
+        }
     }
 
     fun tokenize(
@@ -69,34 +187,36 @@ class JapaneseTextTokenizer internal constructor(
     ): List<FuriganaSegment> {
         if (text.isEmpty()) return emptyList()
 
-        val tokens = tokenizer.tokenize(text)
+        val normalized = normalizeOcrLookalikes(text)
+        val tokens = tokenizer.tokenize(normalized)
         return buildList {
             var index = 0
             var cursor = 0
             while (index < tokens.size) {
                 val token = tokens[index]
                 val surface = token.surface
+                if (token.position < cursor || token.position + surface.length > normalized.length ||
+                    !normalized.regionMatches(token.position, surface, 0, surface.length)
+                ) {
+                    index++
+                    continue
+                }
                 if (cursor < token.position) add(FuriganaSegment(text.substring(cursor, token.position)))
-                check(token.position >= cursor && token.position + surface.length <= text.length &&
-                    text.substring(token.position, token.position + surface.length) == surface
-                ) { "Tokenizer must preserve original source spans" }
                 val next = tokens.getOrNull(index + 1)
                 if (surface == "一昨" && token.reading == "イッサク" &&
                     token.partOfSpeechLevel1 == "名詞" && !token.isPersonName &&
                     next?.surface == "日" && next.reading in setOf("ニチ", "ヒ") &&
                     next.partOfSpeechLevel1 == "名詞" && !next.isPersonName &&
                     next.position == token.position + surface.length &&
+                    normalized.regionMatches(next.position, next.surface, 0, next.surface.length) &&
                     tokens.getOrNull(index + 2)?.surface !in NAME_SUFFIXES
                 ) {
-                    check(text.regionMatches(next.position, next.surface, 0, next.surface.length)) {
-                        "Tokenizer must preserve original source spans"
-                    }
-                    add(FuriganaSegment(surface + next.surface, formatReading("イッサクジツ", scriptType)))
+                    add(FuriganaSegment(text.substring(token.position, next.position + next.surface.length), formatReading("イッサクジツ", scriptType)))
                     cursor = next.position + next.surface.length
                     index += 2
                     continue
                 }
-                val precedingNumber = text.getOrNull(token.position - 1)?.let {
+                val precedingNumber = normalized.getOrNull(token.position - 1)?.let {
                     it in "0123456789０１２３４５６７８９一二三四五六七八九十百千万億第"
                 } == true
                 val continuesNumber = tokens.getOrNull(index - 1)?.let {
@@ -119,11 +239,12 @@ class JapaneseTextTokenizer internal constructor(
                         counter.position == tokens[numberEnd].position + tokens[numberEnd].surface.length &&
                         tokens.getOrNull(numberEnd + 2)?.surface !in NAME_SUFFIXES
                     ) counterReading(number, counter) else null
-                    if (corrected != null && counter != null) {
-                        check((index..(numberEnd + 1)).all { i ->
-                            val part = tokens[i]
-                            text.regionMatches(part.position, part.surface, 0, part.surface.length)
-                        }) { "Tokenizer must preserve original source spans" }
+                    val numberSpansValid = (index..(numberEnd + 1)).all { i ->
+                        val part = tokens[i]
+                        part.position >= 0 && part.position + part.surface.length <= normalized.length &&
+                            normalized.regionMatches(part.position, part.surface, 0, part.surface.length)
+                    }
+                    if (corrected != null && counter != null && numberSpansValid) {
                         cursor = counter.position + counter.surface.length
                         add(FuriganaSegment(text.substring(token.position, cursor),
                             formatReading(corrected, scriptType)))
@@ -137,7 +258,7 @@ class JapaneseTextTokenizer internal constructor(
                 if (surface in listOf("一", "二") && next?.surface == "人" &&
                     next.position == token.position + surface.length && ordinaryCounter && !precedingNumber
                 ) {
-                    add(FuriganaSegment(surface + "人",
+                    add(FuriganaSegment(text.substring(token.position, next.position + next.surface.length),
                         formatReading(if (surface == "一") "ヒトリ" else "フタリ", scriptType)))
                     cursor = next.position + 1
                     index += 2
@@ -153,12 +274,12 @@ class JapaneseTextTokenizer internal constructor(
                     next?.surface in LOCATIVE_PARTICLES &&
                     next?.position == token.position + surface.length
                 if (surface == "木の下" && next?.surface in LOCATIVE_PARTICLES) {
-                    add(FuriganaSegment("木", formatReading("キ", scriptType)))
-                    add(FuriganaSegment("の"))
-                    add(FuriganaSegment("下", formatReading("シタ", scriptType)))
+                    add(FuriganaSegment(text.substring(token.position, token.position + 1), formatReading("キ", scriptType)))
+                    add(FuriganaSegment(text.substring(token.position + 1, token.position + 2)))
+                    add(FuriganaSegment(text.substring(token.position + 2, token.position + 3), formatReading("シタ", scriptType)))
                 } else {
                     val raw = if (spatialBelow) "シタ" else token.reading
-                    add(FuriganaSegment(surface,
+                    add(FuriganaSegment(text.substring(token.position, token.position + surface.length),
                         if (surface.containsKanji() && !raw.isNullOrEmpty() && raw != "*" && !raw.containsKanji())
                             formatReading(raw, scriptType) else null,
                         highlightSuffixLength = highlightSuffixLength(tokens, index)))
@@ -244,126 +365,15 @@ class JapaneseTextTokenizer internal constructor(
         }
     }
 
-    fun formatReading(rawReading: String, scriptType: ScriptType): String {
-        val hiragana = katakanaToHiragana(rawReading)
-        return when (scriptType) {
-            ScriptType.KANA -> hiragana
-            ScriptType.ROMAJI -> kanaToRomaji(hiragana)
-        }
-    }
+    fun formatReading(rawReading: String, scriptType: ScriptType): String =
+        Companion.formatReading(rawReading, scriptType)
 
-    fun katakanaToHiragana(katakana: String): String {
-        return katakana.map { char ->
-            if (char in '\u30A1'..'\u30F6') {
-                (char.code - 0x60).toChar()
-            } else {
-                char
-            }
-        }.joinToString("")
-    }
+    fun katakanaToHiragana(katakana: String): String =
+        Companion.katakanaToHiragana(katakana)
 
-    fun hiraganaToKatakana(hiragana: String): String {
-        return hiragana.map { char ->
-            if (char in '\u3041'..'\u3096') {
-                (char.code + 0x60).toChar()
-            } else {
-                char
-            }
-        }.joinToString("")
-    }
+    fun hiraganaToKatakana(hiragana: String): String =
+        Companion.hiraganaToKatakana(hiragana)
 
-    fun kanaToRomaji(hiraganaInput: String): String {
-        val hiragana = katakanaToHiragana(hiraganaInput)
-        val sb = StringBuilder()
-        var i = 0
-        val len = hiragana.length
-
-        while (i < len) {
-            val char = hiragana[i]
-
-            if (char == 'ん' && i + 1 < len && hiragana[i + 1] in "あいうえおやゆよ") {
-                sb.append("n'")
-                i++
-                continue
-            }
-
-            // Sokuon check (っ / ッ)
-            if (char == 'っ' || char == 'ッ') {
-                val nextRomaji = getNextRomaji(hiragana, i + 1)
-                if (!nextRomaji.isNullOrEmpty()) {
-                    if (nextRomaji.startsWith("ch")) {
-                        sb.append('t')
-                    } else {
-                        val firstChar = nextRomaji[0]
-                        if (firstChar in 'a'..'z') {
-                            sb.append(firstChar)
-                        }
-                    }
-                }
-                i++
-                continue
-            }
-
-            // Check 2-character digraph
-            if (i + 1 < len) {
-                val pair = hiragana.substring(i, i + 2)
-                val romajiPair = DIGRAPHS[pair]
-                if (romajiPair != null) {
-                    sb.append(romajiPair)
-                    i += 2
-                    continue
-                }
-            }
-
-            // Check 1-character monograph
-            val single = char.toString()
-            val romajiSingle = MONOGRAPHS[single]
-            if (romajiSingle != null) {
-                sb.append(romajiSingle)
-                i++
-                continue
-            }
-
-            // Chōonpu 'ー'
-            if (char == 'ー') {
-                if (sb.isNotEmpty()) {
-                    val lastChar = sb.last()
-                    if (lastChar in listOf('a', 'e', 'i', 'o', 'u')) {
-                        sb.append(lastChar)
-                    } else {
-                        sb.append('-')
-                    }
-                } else {
-                    sb.append('-')
-                }
-                i++
-                continue
-            }
-
-            // Fallback for symbols/punctuation/latin
-            sb.append(char)
-            i++
-        }
-
-        return sb.toString()
-    }
-
-    private fun getNextRomaji(text: String, startIndex: Int): String? {
-        if (startIndex >= text.length) return null
-        if (startIndex + 1 < text.length) {
-            val pair = text.substring(startIndex, startIndex + 2)
-            if (DIGRAPHS.containsKey(pair)) return DIGRAPHS[pair]
-        }
-        val single = text[startIndex].toString()
-        return MONOGRAPHS[single]
-    }
-
-    private fun String.containsKanji(): Boolean {
-        return any { char ->
-            char in '\u4E00'..'\u9FFF' ||
-            char in '\u3400'..'\u4DBF' ||
-            char == '\u3005' ||
-            char in '\uFA0E'..'\uFA29'
-        }
-    }
+    fun kanaToRomaji(hiraganaInput: String): String =
+        Companion.kanaToRomaji(hiraganaInput)
 }

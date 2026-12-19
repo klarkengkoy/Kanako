@@ -34,9 +34,10 @@ class CounterReadingGuardsTest {
         assertEquals(listOf("二", "十", "一", "杯"), result.map { it.text })
     }
 
-    @Test(expected = IllegalStateException::class)
-    fun mergingCannotBypassOriginalTokenSurfaceValidation() {
-        project("一冊", listOf(number("一", 0, "イチ"), counter()))
+    @Test fun mergingSkipsMismatchedOriginalTokenSurfaceWithoutCrashing() {
+        val result = project("一冊", listOf(number("一", 0, "イチ"), counter()))
+        assertEquals("一冊", result.joinToString("") { it.text })
+        assertEquals(listOf("一", "冊"), result.map { it.text })
     }
 
     @Test fun anHonorificAfterTheCounterKeepsTheOriginalAnalysis() {

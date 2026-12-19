@@ -27,22 +27,39 @@ internal class SudachiReadingEngine(dictionary: Dictionary) : JapaneseReadingEng
     override fun tokenize(text: String): List<JapaneseToken> =
         requireNotNull(workers.get()).tokenize(SudachiTokenizer.SplitMode.C, text).mapNotNull {
             // Normalization expansions can yield zero-length original spans. Do not annotate them.
-            if (it.begin() == it.end()) null
-            else JapaneseToken(it.surface(), it.begin(), it.readingForm(), it.partOfSpeech().toList())
+            val begin = it.begin().coerceIn(0, text.length)
+            val end = it.end().coerceIn(begin, text.length)
+            if (begin == end) null
+            else JapaneseToken(text.substring(begin, end), begin, it.readingForm(), it.partOfSpeech().toList())
         }
 }
 
 internal object ActiveJapaneseReadingEngine {
     private var applicationContext: Context? = null
+    @Volatile private var ready = false
+
+    val isReady: Boolean get() = ready
 
     fun initialize(context: Context) {
         applicationContext = context.applicationContext
+    }
+
+    fun warmUp(context: Context) {
+        initialize(context)
+        engine
     }
 
     // Resolving the engine is deferred until the first worker actually requests tokenization.
     val engine: JapaneseReadingEngine by lazy {
         val context = checkNotNull(applicationContext) { "Reader application is not initialized" }
         val dictionary = SudachiDictionaryFile.prepare(context)
-        SudachiReadingEngine(Dictionary.load(Config.defaultConfig().systemDictionary(dictionary.toPath())))
+        val loaded = try {
+            Dictionary.load(Config.defaultConfig().systemDictionary(dictionary.toPath()))
+        } catch (_: Exception) {
+            val repaired = SudachiDictionaryFile.prepare(context, forceVerify = true)
+            Dictionary.load(Config.defaultConfig().systemDictionary(repaired.toPath()))
+        }
+        ready = true
+        SudachiReadingEngine(loaded)
     }
 }

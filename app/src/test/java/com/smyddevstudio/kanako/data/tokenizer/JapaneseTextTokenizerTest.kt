@@ -215,5 +215,62 @@ class JapaneseTextTokenizerTest {
         assertEquals("nihongo", tokenizer.kanaToRomaji("にほんご"))
         assertEquals("kissaten", tokenizer.kanaToRomaji("きっさてん"))
         assertEquals("kin'en", tokenizer.kanaToRomaji("きんえん"))
+        assertEquals("vu", tokenizer.kanaToRomaji("ゔ"))
+        assertEquals("va", tokenizer.kanaToRomaji("ヴァ"))
+        assertEquals("vi", tokenizer.kanaToRomaji("ヴィ"))
+        assertEquals("ve", tokenizer.kanaToRomaji("ヴェ"))
+        assertEquals("vo", tokenizer.kanaToRomaji("ヴォ"))
+    }
+
+    @Test
+    fun kanjiCodePointHelperHandlesSurrogatePairsAndExcludesHexagrams() {
+        assertTrue("𠮷".containsKanji())
+        assertTrue("𠮟る".containsKanji())
+        assertFalse("\u4DC0".containsKanji())
+        assertFalse("かな".containsKanji())
+    }
+
+    @Test
+    fun mismatchedOrOverlappingTokenSurfaceDoesNotCrash() {
+        val text = "学校に行く"
+        val badEngine = JapaneseReadingEngine {
+            listOf(
+                JapaneseToken("別語", 0, "ベツゴ", listOf("名詞")),
+                JapaneseToken("校", 1, "コウ", listOf("名詞")),
+                JapaneseToken("に", 2, "ニ", listOf("助詞"))
+            )
+        }
+        val safeTokenizer = JapaneseTextTokenizer { badEngine }
+        val segments = safeTokenizer.tokenize(text)
+        assertEquals(text, segments.joinToString("") { it.text })
+    }
+
+    @Test
+    fun ocrLookalikesRepairKanjiReadingsWithoutChangingSourceText() {
+        val futari = tokenizer.tokenize("ニ人は公園にいる。")
+        assertEquals("ニ人は公園にいる。", futari.joinToString("") { it.text })
+        assertTrue(futari.toString(), futari.any { it.text == "ニ人" && it.reading == "ふたり" })
+
+        val hitori = tokenizer.tokenize("ー人で歩く。")
+        assertEquals("ー人で歩く。", hitori.joinToString("") { it.text })
+        assertTrue(hitori.toString(), hitori.any { it.text == "ー人" && it.reading == "ひとり" })
+
+        val doors = tokenizer.tokenize("入ロと出ロ")
+        assertEquals("入ロと出ロ", doors.joinToString("") { it.text })
+        assertTrue(doors.toString(), doors.any { it.text == "入ロ" && it.reading == "いりぐち" })
+        assertTrue(doors.toString(), doors.any { it.text == "出ロ" && it.reading == "でぐち" })
+
+        val effort = tokenizer.tokenize("努カする")
+        assertEquals("努カする", effort.joinToString("") { it.text })
+        assertTrue(effort.toString(), effort.any { it.text == "努カ" && it.reading == "どりょく" })
+
+        val evening = tokenizer.tokenize("タ方")
+        assertEquals("タ方", evening.joinToString("") { it.text })
+        assertTrue(evening.toString(), evening.any { it.text == "タ方" && it.reading == "ゆうがた" })
+
+        listOf("ニコニコ", "ロボット", "カメラ").forEach { text ->
+            assertTrue(text, tokenizer.tokenize(text).all { it.reading == null })
+        }
+        assertEquals("スーパー人", normalizeOcrLookalikes("スーパー人"))
     }
 }

@@ -1,5 +1,8 @@
 package com.smyddevstudio.kanako.service
 
+import com.smyddevstudio.kanako.data.tokenizer.isKanjiCodePoint
+import com.smyddevstudio.kanako.data.tokenizer.normalizeOcrLookalikes
+
 internal data class ReadingTarget(val key: String, val anchor: ReadingBounds, val label: ReadingBounds)
 
 internal fun selectReading(
@@ -20,19 +23,29 @@ internal fun readingDrawOrder(targets: List<ReadingTarget>, selected: String?): 
 internal data class KanjiAnnotation(val start: Int, val end: Int, val reading: String)
 
 internal fun kanjiAnnotation(text: String, reading: String): KanjiAnnotation {
-    fun Char.kanji() = this in '\u3400'..'\u9FFF' || this in '\uF900'..'\uFAFF' || this == '々'
+    val source = normalizeOcrLookalikes(text)
     fun Char.kana() = this in '\u3041'..'\u3096' || this in '\u30A1'..'\u30F6' || this == 'ー'
     fun String.hiragana() = map { if (it in '\u30A1'..'\u30F6') (it.code - 0x60).toChar() else it }.joinToString("")
-    val first = text.indexOfFirst { it.kanji() }
-    val last = text.indexOfLast { it.kanji() }
+    var first = -1
+    var lastEnd = -1
+    var index = 0
+    while (index < source.length) {
+        val cp = Character.codePointAt(source, index)
+        val count = Character.charCount(cp)
+        if (isKanjiCodePoint(cp)) {
+            if (first < 0) first = index
+            lastEnd = index + count
+        }
+        index += count
+    }
     if (first < 0) return KanjiAnnotation(0, text.length, reading)
-    val prefix = text.take(first)
-    val suffix = text.drop(last + 1)
+    val prefix = source.take(first)
+    val suffix = source.drop(lastEnd)
     if (!prefix.all { it.kana() } || !suffix.all { it.kana() }) return KanjiAnnotation(0, text.length, reading)
     val before = prefix.hiragana()
     val after = suffix.hiragana()
     if (!reading.startsWith(before) || !reading.endsWith(after) ||
         reading.length <= before.length + after.length
     ) return KanjiAnnotation(0, text.length, reading)
-    return KanjiAnnotation(first, last + 1, reading.substring(before.length, reading.length - after.length))
+    return KanjiAnnotation(first, lastEnd, reading.substring(before.length, reading.length - after.length))
 }

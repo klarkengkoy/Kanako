@@ -35,8 +35,9 @@ class CalendarReadingGuardsTest {
         }
     }
 
-    @Test(expected = IllegalStateException::class)
-    fun mergingCannotSkipTheSecondSourceSpanCheck() {
-        read("一昨月", listOf(token("一昨", 0, "イッサク"), token("日", 2, "ニチ")))
+    @Test fun mergingSkipsMismatchedSecondSourceSpanWithoutCrashing() {
+        val result = read("一昨月", listOf(token("一昨", 0, "イッサク"), token("日", 2, "ニチ")))
+        assertEquals("一昨月", result.joinToString("") { it.text })
+        assertEquals(listOf("一昨", "月"), result.map { it.text })
     }
 }

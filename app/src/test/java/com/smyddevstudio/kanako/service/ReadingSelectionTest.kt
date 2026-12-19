@@ -45,4 +45,15 @@ class ReadingSelectionTest {
         assertEquals(KanjiAnnotation(0, 2, "べつ"), kanjiAnnotation("読み", "べつ"))
         assertEquals(KanjiAnnotation(0, 3, "にほんご"), kanjiAnnotation("日本語", "にほんご"))
     }
+
+    @Test fun surrogatePairKanjiAndNonKanjiHexagramsAreHandledByCodePoint() {
+        assertEquals(KanjiAnnotation(0, 2, "しか"), kanjiAnnotation("𠮟る", "しかる"))
+        assertEquals(KanjiAnnotation(0, 1, "へき"), kanjiAnnotation("\u4DC0", "へき"))
+    }
+
+    @Test fun ocrLookalikesCenterReadingAcrossBothCharacters() {
+        assertEquals(KanjiAnnotation(0, 2, "ふたり"), kanjiAnnotation("ニ人", "ふたり"))
+        assertEquals(KanjiAnnotation(0, 2, "にほん"), kanjiAnnotation("ニ本", "にほん"))
+        assertEquals(KanjiAnnotation(0, 2, "いりぐち"), kanjiAnnotation("入ロ", "いりぐち"))
+    }
 }
