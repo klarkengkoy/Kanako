@@ -79,7 +79,8 @@ internal data class AccountState(
     val paywallRequested: Boolean = false,
     val accessResolved: Boolean = false,
     val displayName: String? = null,
-    val profilePhotoUrl: String? = null
+    val profilePhotoUrl: String? = null,
+    val initialAuthResolved: Boolean = true
 ) {
     val testSession: Boolean get() = grant?.let { it.userId == userId && it.reviewerAccess } == true
     val hasSession: Boolean get() = userId != null && !reviewerSignInPending

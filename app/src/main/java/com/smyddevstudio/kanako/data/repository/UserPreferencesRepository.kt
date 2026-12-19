@@ -40,12 +40,10 @@ class UserPreferencesRepository(
         val AUTO_HIDE_ON_KEYBOARD = booleanPreferencesKey("auto_hide_on_keyboard")
         private val AUTO_READ_AFTER_SCROLL = booleanPreferencesKey("auto_read_after_scroll")
         private val AUTO_READ_DISCLOSURE_ACCEPTED = booleanPreferencesKey("auto_read_disclosure_accepted")
-        private val AUTO_READ_OFFER_INITIALIZED = booleanPreferencesKey("auto_read_offer_initialized")
-        private val AUTO_READ_OFFER_PENDING = booleanPreferencesKey("auto_read_offer_pending")
         private val SNAPSHOT_DISCLOSURE_ACCEPTED = booleanPreferencesKey("snapshot_disclosure_accepted")
         private val CAMERA_PERMISSION_DENIED = booleanPreferencesKey("camera_permission_denied")
-        private val GUIDED_SETUP_PENDING = booleanPreferencesKey("guided_setup_pending")
-        private val TUTORIAL_INVITATION_SEEN = booleanPreferencesKey("tutorial_invitation_seen")
+        private val CAMERA_TIP_COMPLETED = booleanPreferencesKey("camera_tip_completed")
+        private val FLOATING_TIP_COMPLETED = booleanPreferencesKey("floating_tip_completed")
         private val TUTORIAL_COMPLETED = booleanPreferencesKey("tutorial_completed")
         private val TUTORIAL_FLOATING_COMPLETED = booleanPreferencesKey("tutorial_floating_completed")
         private val TUTORIAL_CAMERA_COMPLETED = booleanPreferencesKey("tutorial_camera_completed")
@@ -94,8 +92,12 @@ class UserPreferencesRepository(
         val fabOffsetX = preferences[FAB_OFFSET_X] ?: 100
         val fabOffsetY = preferences[FAB_OFFSET_Y] ?: 300
 
-        val completedTutorial = preferences[TUTORIAL_COMPLETED] == true ||
-            preferences[TUTORIAL_FLOATING_COMPLETED] == true || preferences[TUTORIAL_CAMERA_COMPLETED] == true
+        val legacyTutorialCompleted = preferences[TUTORIAL_COMPLETED] == true
+        val hasAcceptedSnapshotDisclosure = preferences[SNAPSHOT_DISCLOSURE_ACCEPTED] ?: false
+        val hasCompletedCameraTip = preferences[CAMERA_TIP_COMPLETED]
+            ?: (legacyTutorialCompleted || preferences[TUTORIAL_CAMERA_COMPLETED] == true)
+        val hasCompletedFloatingTip = preferences[FLOATING_TIP_COMPLETED]
+            ?: (legacyTutorialCompleted || preferences[TUTORIAL_FLOATING_COMPLETED] == true || hasAcceptedSnapshotDisclosure)
 
         return KanakoPreferences(
             furiganaSize = furiganaSize,
@@ -111,47 +113,32 @@ class UserPreferencesRepository(
             autoReadAfterScroll = preferences[AUTO_READ_AFTER_SCROLL] ?: false,
             hasAcceptedAutoReadDisclosure = preferences[AUTO_READ_DISCLOSURE_ACCEPTED]
                 ?: (preferences[AUTO_READ_AFTER_SCROLL] == true),
-            offerAutoRead = preferences[AUTO_READ_OFFER_PENDING] ?: false,
-            offerGuidedSetup = preferences[GUIDED_SETUP_PENDING] == true && !completedTutorial,
-            hasAcceptedSnapshotDisclosure = preferences[SNAPSHOT_DISCLOSURE_ACCEPTED] ?: false,
+            hasAcceptedSnapshotDisclosure = hasAcceptedSnapshotDisclosure,
             hasDeniedCameraPermission = preferences[CAMERA_PERMISSION_DENIED] ?: false,
-            hasSeenTutorialInvitation = preferences[TUTORIAL_INVITATION_SEEN] ?: false,
-            completedTutorial = completedTutorial
+            hasCompletedCameraTip = hasCompletedCameraTip,
+            hasCompletedFloatingTip = hasCompletedFloatingTip
         )
-    }
-
-    suspend fun initializeAutoReadOffer(isNewInstallation: Boolean) {
-        dataStore.edit { preferences ->
-            if (preferences[AUTO_READ_OFFER_INITIALIZED] == null) {
-                val untouched = preferences.asMap().isEmpty()
-                preferences[AUTO_READ_OFFER_INITIALIZED] = true
-                preferences[AUTO_READ_OFFER_PENDING] = isNewInstallation && untouched
-                preferences[GUIDED_SETUP_PENDING] = isNewInstallation && untouched
-            }
-        }
     }
 
     suspend fun updateAutoReadAfterScroll(enabled: Boolean) {
         dataStore.edit {
             if (enabled || it[AUTO_READ_AFTER_SCROLL] == true) it[AUTO_READ_DISCLOSURE_ACCEPTED] = true
             it[AUTO_READ_AFTER_SCROLL] = enabled
-            it[AUTO_READ_OFFER_PENDING] = false
         }
     }
 
-    suspend fun dismissGuidedSetup() {
-        dataStore.edit { it[GUIDED_SETUP_PENDING] = false }
+    suspend fun completeCameraTip() {
+        dataStore.edit { it[CAMERA_TIP_COMPLETED] = true }
     }
 
-    suspend fun dismissTutorialInvitation() {
-        dataStore.edit { it[TUTORIAL_INVITATION_SEEN] = true }
+    suspend fun completeFloatingTip() {
+        dataStore.edit { it[FLOATING_TIP_COMPLETED] = true }
     }
 
-    suspend fun completeTutorial() {
+    suspend fun resetFirstUseTips() {
         dataStore.edit {
-            it[TUTORIAL_INVITATION_SEEN] = true
-            it[GUIDED_SETUP_PENDING] = false
-            it[TUTORIAL_COMPLETED] = true
+            it[CAMERA_TIP_COMPLETED] = false
+            it[FLOATING_TIP_COMPLETED] = false
         }
     }
 
@@ -160,7 +147,14 @@ class UserPreferencesRepository(
     }
 
     suspend fun acceptSnapshotDisclosure() {
-        dataStore.edit { it[SNAPSHOT_DISCLOSURE_ACCEPTED] = true }
+        dataStore.edit {
+            it[SNAPSHOT_DISCLOSURE_ACCEPTED] = true
+            // Fresh installs accepting disclosure now must still see the first-use floating tip.
+            // Upgraded users who accepted before this key existed keep null -> legacy fallback = true.
+            if (it[FLOATING_TIP_COMPLETED] == null) {
+                it[FLOATING_TIP_COMPLETED] = false
+            }
+        }
     }
 
     suspend fun updateFuriganaSize(size: FuriganaSize) {

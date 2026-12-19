@@ -4,7 +4,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Column
@@ -33,9 +32,6 @@ import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.runtime.LaunchedEffect
-import com.smyddevstudio.kanako.ui.components.LocalTutorialFocus
-import com.smyddevstudio.kanako.ui.components.tutorialTarget
-import com.smyddevstudio.kanako.ui.components.tutorialAllows
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.semantics.Role
@@ -111,12 +107,7 @@ fun PreferencesScreen(
     onOpenPrivacyPolicy: () -> Unit = {},
     accountContent: (@Composable () -> Unit)? = null
 ) {
-    val tutorial = LocalTutorialFocus.current
     val listState = rememberLazyListState()
-    LaunchedEffect(tutorial?.step) {
-        if (tutorial?.step == 4) listState.scrollToItem(9)
-        else if (tutorial?.step == 3) listState.scrollToItem(0)
-    }
     var showTileGuide by rememberSaveable { mutableStateOf(false) }
 
     if (showTileGuide) {
@@ -142,7 +133,7 @@ fun PreferencesScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack, enabled = tutorial == null) {
+                    IconButton(onClick = onBack) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.navigate_back)
@@ -167,12 +158,10 @@ fun PreferencesScreen(
             ) {
                 ReadingPreviewCard(
                     preferences = preferences,
-                    compact = compactPreview,
-                    modifier = Modifier.tutorialTarget("appearance_preview")
+                    compact = compactPreview
                 )
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.tutorialTarget("preferences_scroll", hideWhenDimmed = false),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item(key = "appearance_header") {
@@ -184,11 +173,10 @@ fun PreferencesScreen(
                     }
 
                     item(key = "script_type") {
-                        PreferenceControlCard(title = stringResource(R.string.preferences_script), modifier = Modifier.tutorialTarget("appearance_script", clipTo = "preferences_scroll")) {
+                        PreferenceControlCard(title = stringResource(R.string.preferences_script)) {
                             FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 ScriptType.entries.forEach { script ->
                                     PreferenceChoiceChip(
-                                        enabled = tutorialAllows("appearance_script"),
                                         modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize),
                                         selected = preferences.scriptType == script,
                                         onClick = { onUpdateScriptType(script) },
@@ -200,11 +188,10 @@ fun PreferencesScreen(
                     }
 
                     item(key = "furigana_size") {
-                        PreferenceControlCard(title = stringResource(R.string.preferences_size), modifier = Modifier.tutorialTarget("appearance_size", clipTo = "preferences_scroll")) {
+                        PreferenceControlCard(title = stringResource(R.string.preferences_size)) {
                             FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FuriganaSize.entries.forEach { size ->
                                     PreferenceChoiceChip(
-                                        enabled = tutorialAllows("appearance_size"),
                                         modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize),
                                         selected = preferences.furiganaSize == size,
                                         onClick = { onUpdateFuriganaSize(size) },
@@ -222,7 +209,7 @@ fun PreferencesScreen(
                     }
 
                     item(key = "furigana_color") {
-                        PreferenceControlCard(title = stringResource(R.string.preferences_color), modifier = Modifier.tutorialTarget("appearance_color", clipTo = "preferences_scroll")) {
+                        PreferenceControlCard(title = stringResource(R.string.preferences_color)) {
                             FlowRow(
                                 modifier = Modifier.selectableGroup(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -230,7 +217,6 @@ fun PreferencesScreen(
                             ) {
                                 FuriganaColor.entries.forEach { color ->
                                     PreferenceChoiceChip(
-                                        enabled = tutorialAllows("appearance_color"),
                                         modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize),
                                         selected = preferences.furiganaColor == color,
                                         onClick = { onUpdateFuriganaColor(color) },
@@ -243,11 +229,10 @@ fun PreferencesScreen(
                     }
 
                     item(key = "plate_style") {
-                        PreferenceControlCard(title = stringResource(R.string.preferences_plate), modifier = Modifier.tutorialTarget("appearance_plate", clipTo = "preferences_scroll")) {
+                        PreferenceControlCard(title = stringResource(R.string.preferences_plate)) {
                             FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 AnnotationPlateStyle.entries.forEach { style ->
                                     PreferenceChoiceChip(
-                                        enabled = tutorialAllows("appearance_plate"),
                                         modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize),
                                         selected = preferences.annotationPlateStyle == style,
                                         onClick = { onUpdateAnnotationPlateStyle(style) },
@@ -263,11 +248,10 @@ fun PreferencesScreen(
                     }
 
                     item(key = "fab_size") {
-                        PreferenceControlCard(title = stringResource(R.string.preferences_control_size), modifier = Modifier.tutorialTarget("button_size", clipTo = "preferences_scroll")) {
+                        PreferenceControlCard(title = stringResource(R.string.preferences_control_size)) {
                             FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 FabSize.entries.forEach { size ->
                                     PreferenceChoiceChip(
-                                        enabled = tutorialAllows("button_size"),
                                         modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize),
                                         selected = preferences.fabSize == size,
                                         onClick = { onUpdateFabSize(size) },
@@ -279,16 +263,13 @@ fun PreferencesScreen(
                     }
 
                     item(key = "keyboard_hide") {
-                        Box(Modifier.tutorialTarget("keyboard")) {
                         PreferenceToggleCard(
                             modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize),
                             title = stringResource(R.string.preferences_keyboard),
                             subtitle = stringResource(R.string.preferences_keyboard_check),
                             checked = preferences.autoHideOnKeyboard,
-                            onCheckedChange = { onUpdateAutoHideOnKeyboard(it) },
-                            enabled = tutorialAllows("keyboard")
+                            onCheckedChange = { onUpdateAutoHideOnKeyboard(it) }
                         )
-                        }
                     }
 
                     item(key = "keyboard_hint") {
@@ -302,7 +283,7 @@ fun PreferencesScreen(
 
                     item(key = "tile_guide") {
                         Card(
-                            modifier = Modifier.fillMaxWidth().tutorialTarget("tile_guide", clipTo = "preferences_scroll"),
+                            modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
                             shape = KanakoUiProfile.groupShape
                         ) {
@@ -328,7 +309,6 @@ fun PreferencesScreen(
                                 }
                                 OutlinedButton(
                                     modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize),
-                                    enabled = tutorial == null,
                                     onClick = { showTileGuide = true },
                                     shape = KanakoUiProfile.choiceShape
                                 ) {
@@ -354,7 +334,7 @@ fun PreferencesScreen(
                     }
 
                     item(key = "privacy") {
-                        TextButton(onClick = onOpenPrivacyPolicy, enabled = tutorial == null,
+                        TextButton(onClick = onOpenPrivacyPolicy,
                             modifier = Modifier.keepFocusedControlVisibleOnResize(windowSize).fillMaxWidth().heightIn(min = 48.dp)) {
                             Icon(Icons.Rounded.Security, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))

@@ -1,9 +1,6 @@
 package com.smyddevstudio.kanako.ui.screens
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.fadeIn
@@ -14,8 +11,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.LocalIndication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.smyddevstudio.kanako.ui.theme.KanakoUiProfile
 import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -35,11 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.clickable
-import com.smyddevstudio.kanako.model.TutorialPath
-import com.smyddevstudio.kanako.ui.components.LocalTutorialFocus
-import com.smyddevstudio.kanako.ui.components.tutorialAllows
-import com.smyddevstudio.kanako.ui.components.tutorialTarget
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.automirrored.rounded.Help
@@ -79,7 +69,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.stateDescription
@@ -102,6 +91,7 @@ import com.smyddevstudio.kanako.ui.theme.KanakoTheme
 import com.smyddevstudio.kanako.ui.theme.LocalKanakoDarkTheme
 import com.smyddevstudio.kanako.ui.theme.WarmCreamSurface
 import com.smyddevstudio.kanako.ui.theme.DarkWarmCreamSurface
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun HomeScreen(
@@ -117,24 +107,13 @@ fun HomeScreen(
     accessibilityConnected: Boolean = false,
     onRequestOverlay: () -> Unit = {},
     onRequestAccessibility: () -> Unit = {},
-    showTutorialInvitation: Boolean = false,
-    onNavigateToTutorial: () -> Unit = {},
-    onDismissTutorialInvitation: () -> Unit = {},
-    animationsEnabled: Boolean = rememberAnimationsEnabled(),
-    tutorialActive: Boolean = false,
-    onSelectTutorialReader: (TutorialPath) -> Unit = {},
-    onStartTutorialReader: (TutorialPath) -> Unit = onSelectTutorialReader
+    animationsEnabled: Boolean = rememberAnimationsEnabled()
 ) {
-    val focus = LocalTutorialFocus.current
-    val chooser = focus?.step == 0
-    val floatingInteraction = remember { MutableInteractionSource() }
-    val cameraInteraction = remember { MutableInteractionSource() }
     val homeScroll = rememberScrollState()
     var showAccess by rememberSaveable { mutableStateOf(false) }
     var departing by remember { mutableStateOf(false) }
     var awaitingReader by remember { mutableStateOf(false) }
     var departureVersion by remember { mutableIntStateOf(0) }
-    var greetingVersion by remember { mutableIntStateOf(0) }
     var cameraLaunching by remember { mutableStateOf(false) }
     var cameraPlaybackStarted by remember { mutableStateOf(false) }
     var cameraPlaybackVersion by remember { mutableIntStateOf(0) }
@@ -142,12 +121,7 @@ fun HomeScreen(
     var homeCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var cameraMascotCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     val flashProgress = remember { Animatable(0f) }
-    val launchCamera by rememberUpdatedState {
-        if (chooser) onStartTutorialReader(TutorialPath.CAMERA) else onNavigateToCamera()
-    }
-    DisposableEffect(tutorialActive, focus?.step) {
-        onDispose { departing = false; awaitingReader = false; cameraLaunching = false }
-    }
+    val launchCamera by rememberUpdatedState(onNavigateToCamera)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
@@ -164,7 +138,7 @@ fun HomeScreen(
     LaunchedEffect(cameraLaunching, cameraPlaybackStarted, animationsEnabled) {
         if (cameraLaunching && (cameraPlaybackStarted || !animationsEnabled)) {
             if (animationsEnabled) {
-                delay(KanakoUiProfile.cameraFlashDelayMillis)
+                delay(KanakoUiProfile.cameraFlashDelayMillis.milliseconds)
                 flashProgress.animateTo(
                     1f,
                     tween(KanakoUiProfile.cameraFlashDuration, easing = LinearEasing)
@@ -177,7 +151,7 @@ fun HomeScreen(
     }
     LaunchedEffect(awaitingReader) {
         if (awaitingReader) {
-            delay(5_000L)
+            delay(5_000L.milliseconds)
             awaitingReader = false
         }
     }
@@ -189,22 +163,15 @@ fun HomeScreen(
     val readingActionModifier = Modifier.fillMaxWidth()
         .heightIn(min = KanakoUiProfile.homeActionHeight)
     val accessoryColor = if (LocalKanakoDarkTheme.current) DarkWarmCreamSurface else WarmCreamSurface
-    val ready = supported && overlayGranted && accessibilityEnabled && accessibilityConnected &&
+    val accessibilityReady = accessibilityEnabled && accessibilityConnected &&
         preferences.hasAcceptedSnapshotDisclosure
+    val ready = supported && overlayGranted && accessibilityReady
+    val remainingSteps = (if (overlayGranted) 0 else 1) + (if (accessibilityReady) 0 else 1)
     LaunchedEffect(ready, preferences.isOverlayActive) {
         if (ready) showAccess = false
         if (!ready || preferences.isOverlayActive) {
             departing = false
             awaitingReader = false
-        }
-    }
-    LaunchedEffect(focus?.step, focus?.allowed, ready) {
-        if (focus != null) {
-            if (focus.step == -1 && "camera_card" !in focus.allowed) showAccess = !ready
-            androidx.compose.runtime.withFrameNanos { }
-            if ("camera_card" in focus.allowed && "floating_card" !in focus.allowed) {
-                homeScroll.scrollTo(homeScroll.maxValue)
-            } else homeScroll.scrollTo(0)
         }
     }
     Box(modifier.fillMaxSize().onGloballyPositioned { homeCoordinates = it }) {
@@ -223,83 +190,36 @@ fun HomeScreen(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(KanakoUiProfile.homeCardGap)) {
-                        BoxWithConstraints(Modifier.fillMaxWidth()) {
-                            val density = LocalDensity.current
-                            val pixelLimit = (KanakoUiProfile.homeHeroSourcePixels / density.density).dp
-                            val widthLimit = (maxWidth - KanakoUiProfile.homeHeroTextMinWidth * density.fontScale - 16.dp)
-                                .coerceAtLeast(mascotSize)
-                            val heroSize = minOf(mascotSize * KanakoUiProfile.homeHeroMaxScale, pixelLimit, widthLimit)
-                                .coerceAtLeast(mascotSize)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                stringResource(R.string.home_app_name),
+                                style = MaterialTheme.typography.headlineLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.semantics { heading() }
+                            )
                             Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val greetingDescription = stringResource(R.string.replay_mascot_greeting)
+                                HomeLanguagePicker()
                                 IconButton(
-                                    onClick = { greetingVersion++ },
-                                    enabled = focus == null,
-                                    modifier = Modifier.size(heroSize).semantics {
-                                        contentDescription = greetingDescription
-                                    }
+                                    onClick = onNavigateToPreferences,
+                                    modifier = Modifier.size(48.dp)
+                                        .background(MaterialTheme.colorScheme.surface, CircleShape)
                                 ) {
-                                    AnimatedMascot(
-                                        animationRes = R.drawable.kanako_welcome_wave,
-                                        size = heroSize,
-                                        staticRes = R.drawable.kanako_mascot,
-                                        playbackKey = greetingVersion,
-                                        animationsEnabled = animationsEnabled,
-                                        holdLastFrame = true
-                                    )
-                                }
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-                                    ) {
-                                        IconButton(
-                                            onClick = onNavigateToPreferences,
-                                            enabled = tutorialAllows("preferences"),
-                                            modifier = Modifier.size(48.dp)
-                                                .background(MaterialTheme.colorScheme.surface, CircleShape)
-                                                .tutorialTarget("preferences")
-                                        ) {
-                                            Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.preferences_title))
-                                        }
-                                        HomeLanguagePicker(enabled = focus == null)
-                                    }
-                                    Text(
-                                        stringResource(R.string.home_app_name),
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    FlowRow(
-                                        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        stringResource(R.string.screen_reader_title).lines().forEach { sentence ->
-                                            Text(
-                                                sentence,
-                                                style = MaterialTheme.typography.headlineMedium,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                        }
-                                    }
+                                    Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.preferences_title))
                                 }
                             }
                         }
                         Box(Modifier.fillMaxWidth()) {
-                            Card(modifier = Modifier.tutorialTarget("floating_card", hideWhenDimmed = false)
-                                .then(if (chooser) Modifier.clickable(interactionSource = floatingInteraction,
-                                    indication = LocalIndication.current, enabled = tutorialAllows("floating_card") && supported) {
-                                    onSelectTutorialReader(TutorialPath.FLOATING)
-                                } else Modifier),
-                                interactionSource = if (chooser) floatingInteraction else null,
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            ) {
                                 Box(Modifier.fillMaxWidth()) {
                                     Column(Modifier.fillMaxWidth().animateContentSize(
                                         animationSpec = if (animationsEnabled) tween(KanakoUiProfile.expandDuration) else snap()
@@ -354,7 +274,7 @@ fun HomeScreen(
                                                 itemVerticalAlignment = Alignment.CenterVertically
                                             ) {
                                                 AccessStatusBadge(stringResource(R.string.setup_ready), granted = true)
-                                                TextButton(onClick = { showAccess = true }, enabled = focus == null,
+                                                TextButton(onClick = { showAccess = true },
                                                     modifier = Modifier.weight(1f).wrapContentWidth(Alignment.End).width(IntrinsicSize.Max)) {
                                                     Text(stringResource(R.string.home_manage_access), fontWeight = FontWeight.Bold)
                                                 }
@@ -370,89 +290,157 @@ fun HomeScreen(
                                                     verticalAlignment = Alignment.CenterVertically
                                                 ) {
                                                     Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(14.dp))
-                                                    Text(stringResource(R.string.home_setup_summary),
-                                                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                                                    Text(
+                                                        stringResource(
+                                                            if (remainingSteps == 1) R.string.home_setup_steps_one
+                                                            else R.string.home_setup_steps_two
+                                                        ),
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        fontWeight = FontWeight.Bold
+                                                    )
                                                 }
                                             }
-                                            OutlinedButton(onClick = { showAccess = true }, enabled = tutorialAllows("setup_access"),
-                                                modifier = Modifier.tutorialTarget("setup_access")) {
-                                                Text(stringResource(R.string.home_setup_action), fontWeight = FontWeight.Bold)
-                                            }
-                                        } else {
+                                        } else if (ready) {
                                             PermissionRequirement(
                                                 title = stringResource(R.string.setup_overlay_title),
                                                 description = stringResource(R.string.setup_overlay_description),
                                                 granted = overlayGranted,
                                                 action = stringResource(R.string.setup_open_overlay),
-                                                onAction = onRequestOverlay,
-                                                enabled = tutorialAllows("overlay_access"),
-                                                actionModifier = Modifier.tutorialTarget("overlay_access")
+                                                onAction = onRequestOverlay
                                             )
                                             PermissionRequirement(
                                                 title = stringResource(R.string.setup_accessibility_title),
-                                                description = stringResource(if (accessibilityEnabled && preferences.hasAcceptedSnapshotDisclosure && !accessibilityConnected)
-                                                    R.string.setup_accessibility_reconnect else R.string.setup_accessibility_description),
-                                                status = stringResource(when {
-                                                    !accessibilityEnabled -> R.string.setup_required
-                                                    !preferences.hasAcceptedSnapshotDisclosure -> R.string.setup_disclosure_needed
-                                                    !accessibilityConnected -> R.string.setup_accessibility_disconnected
-                                                    else -> R.string.setup_ready
-                                                }),
-                                                granted = accessibilityEnabled && accessibilityConnected && preferences.hasAcceptedSnapshotDisclosure,
-                                                action = stringResource(
-                                                    if (accessibilityEnabled && preferences.hasAcceptedSnapshotDisclosure)
-                                                        R.string.setup_manage_accessibility else R.string.setup_open_accessibility
-                                                ),
-                                                onAction = onRequestAccessibility,
-                                                enabled = tutorialAllows("screen_access"),
-                                                actionModifier = Modifier.tutorialTarget("screen_access"),
-                                                connecting = accessibilityEnabled && preferences.hasAcceptedSnapshotDisclosure && !accessibilityConnected
+                                                description = stringResource(R.string.setup_accessibility_description),
+                                                status = stringResource(R.string.setup_ready),
+                                                granted = true,
+                                                action = stringResource(R.string.setup_manage_accessibility),
+                                                onAction = onRequestAccessibility
                                             )
-                                            if (ready) {
-                                                TextButton(onClick = { showAccess = false }, enabled = focus == null) {
-                                                    Text(stringResource(R.string.done), fontWeight = FontWeight.Bold)
+                                            TextButton(onClick = { showAccess = false }) {
+                                                Text(stringResource(R.string.done), fontWeight = FontWeight.Bold)
+                                            }
+                                        } else {
+                                            if (overlayGranted) {
+                                                CompletedSetupStepRow(
+                                                    title = stringResource(R.string.setup_overlay_title),
+                                                    status = stringResource(R.string.setup_granted)
+                                                )
+                                            } else {
+                                                ActiveSetupStepCard(
+                                                    stepLabel = stringResource(R.string.setup_step_number, 1),
+                                                    title = stringResource(R.string.setup_overlay_title),
+                                                    description = stringResource(R.string.setup_overlay_description),
+                                                    status = stringResource(R.string.setup_required),
+                                                    action = stringResource(R.string.setup_open_overlay),
+                                                    onAction = onRequestOverlay,
+                                                    containerColor = accessoryColor
+                                                )
+                                            }
+                                            if (accessibilityReady) {
+                                                CompletedSetupStepRow(
+                                                    title = stringResource(R.string.setup_accessibility_title),
+                                                    status = stringResource(R.string.setup_granted)
+                                                )
+                                            } else if (!overlayGranted) {
+                                                UpcomingSetupStepRow(
+                                                    title = stringResource(R.string.setup_accessibility_title),
+                                                    status = stringResource(R.string.setup_step_next)
+                                                )
+                                            } else {
+                                                val accessibilityConnecting = accessibilityEnabled &&
+                                                    preferences.hasAcceptedSnapshotDisclosure && !accessibilityConnected
+                                                ActiveSetupStepCard(
+                                                    stepLabel = stringResource(R.string.setup_step_number, 2),
+                                                    title = stringResource(R.string.setup_accessibility_title),
+                                                    description = stringResource(
+                                                        if (accessibilityConnecting) R.string.setup_accessibility_reconnect
+                                                        else R.string.setup_accessibility_description
+                                                    ),
+                                                    status = stringResource(when {
+                                                        !accessibilityEnabled -> R.string.setup_required
+                                                        !preferences.hasAcceptedSnapshotDisclosure -> R.string.setup_disclosure_needed
+                                                        !accessibilityConnected -> R.string.setup_accessibility_disconnected
+                                                        else -> R.string.setup_ready
+                                                    }),
+                                                    action = stringResource(
+                                                        if (accessibilityEnabled && preferences.hasAcceptedSnapshotDisclosure)
+                                                            R.string.setup_manage_accessibility
+                                                        else R.string.setup_open_accessibility
+                                                    ),
+                                                    onAction = onRequestAccessibility,
+                                                    containerColor = accessoryColor,
+                                                    connecting = accessibilityConnecting,
+                                                    hint = if (!accessibilityEnabled) stringResource(R.string.setup_accessibility_hint) else null
+                                                )
+                                                if (accessibilityEnabled && !accessibilityConnected) {
+                                                    Text(
+                                                        stringResource(R.string.setup_connecting),
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
                                                 }
                                             }
-                                            if (accessibilityEnabled && !accessibilityConnected) {
-                                                Text(stringResource(R.string.setup_connecting), style = MaterialTheme.typography.bodySmall)
+                                            TextButton(
+                                                onClick = { showAccess = false },
+                                                modifier = Modifier.align(Alignment.CenterHorizontally)
+                                            ) {
+                                                Text(stringResource(R.string.snapshot_disclosure_cancel), fontWeight = FontWeight.Bold)
                                             }
                                         }
-                                        Button(
-                                            onClick = {
-                                                if (chooser) onStartTutorialReader(TutorialPath.FLOATING)
-                                                else if (preferences.isOverlayActive) onUpdateOverlayActive(false)
-                                                else if (!departing && !awaitingReader && ready) {
-                                                    departureVersion++
-                                                    departing = true
-                                                }
-                                            },
-                                            enabled = tutorialAllows("floating_card", "start_reader") &&
-                                                (if (chooser) supported else preferences.isOverlayActive || (ready && !departing && !awaitingReader)),
-                                            modifier = Modifier.align(Alignment.CenterHorizontally).then(readingActionModifier)
-                                                .tutorialTarget("start_reader", parent = "floating_card"),
-                                            colors = ButtonDefaults.buttonColors(
-                                                containerColor = MaterialTheme.colorScheme.primary,
-                                                contentColor = MaterialTheme.colorScheme.onPrimary
-                                            ),
-                                            contentPadding = PaddingValues(
-                                                horizontal = KanakoUiProfile.homeActionHorizontalPadding,
-                                                vertical = KanakoUiProfile.homeActionVerticalPadding
-                                            )
-                                        ) {
-                                            AnimatedContent(
-                                                targetState = preferences.isOverlayActive,
-                                                transitionSpec = {
-                                                    val duration = if (animationsEnabled) KanakoUiProfile.contentDuration else 0
-                                                    (fadeIn(tween(duration)) togetherWith fadeOut(tween(duration))).using(
-                                                        SizeTransform { _, _ ->
-                                                            if (animationsEnabled) KanakoUiProfile.releaseSpec() else snap()
-                                                        }
-                                                    )
+                                        if (preferences.isOverlayActive || ready) {
+                                            Button(
+                                                onClick = {
+                                                    if (preferences.isOverlayActive) onUpdateOverlayActive(false)
+                                                    else if (!departing && !awaitingReader && ready) {
+                                                        departureVersion++
+                                                        departing = true
+                                                    }
                                                 },
-                                                label = "Reader action"
-                                            ) { active ->
+                                                enabled = preferences.isOverlayActive || (!departing && !awaitingReader),
+                                                modifier = Modifier.align(Alignment.CenterHorizontally).then(readingActionModifier),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = MaterialTheme.colorScheme.primary,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                                ),
+                                                contentPadding = PaddingValues(
+                                                    horizontal = KanakoUiProfile.homeActionHorizontalPadding,
+                                                    vertical = KanakoUiProfile.homeActionVerticalPadding
+                                                )
+                                            ) {
+                                                AnimatedContent(
+                                                    targetState = preferences.isOverlayActive,
+                                                    transitionSpec = {
+                                                        val duration = if (animationsEnabled) KanakoUiProfile.contentDuration else 0
+                                                        (fadeIn(tween(duration)) togetherWith fadeOut(tween(duration))).using(
+                                                            SizeTransform { _, _ ->
+                                                                if (animationsEnabled) KanakoUiProfile.releaseSpec() else snap()
+                                                            }
+                                                        )
+                                                    },
+                                                    label = "Reader action"
+                                                ) { active ->
+                                                    Text(
+                                                        stringResource(if (active) R.string.setup_stop else R.string.setup_enable),
+                                                        fontWeight = FontWeight.Bold,
+                                                        textAlign = TextAlign.Center
+                                                    )
+                                                }
+                                            }
+                                        } else if (supported && !showAccess) {
+                                            Button(
+                                                onClick = { showAccess = true },
+                                                modifier = Modifier.align(Alignment.CenterHorizontally).then(readingActionModifier),
+                                                colors = ButtonDefaults.buttonColors(
+                                                    containerColor = MaterialTheme.colorScheme.primary,
+                                                    contentColor = MaterialTheme.colorScheme.onPrimary
+                                                ),
+                                                contentPadding = PaddingValues(
+                                                    horizontal = KanakoUiProfile.homeActionHorizontalPadding,
+                                                    vertical = KanakoUiProfile.homeActionVerticalPadding
+                                                )
+                                            ) {
                                                 Text(
-                                                    stringResource(if (active) R.string.setup_stop else R.string.setup_enable),
+                                                    stringResource(R.string.home_setup_action),
                                                     fontWeight = FontWeight.Bold,
                                                     textAlign = TextAlign.Center
                                                 )
@@ -468,13 +456,9 @@ fun HomeScreen(
                             }
                         }
                         Box(Modifier.fillMaxWidth()) {
-                            Card(modifier = Modifier.tutorialTarget("camera_card", hideWhenDimmed = false)
-                                .then(if (chooser) Modifier.clickable(interactionSource = cameraInteraction,
-                                    indication = LocalIndication.current, enabled = tutorialAllows("camera_card")) {
-                                    onSelectTutorialReader(TutorialPath.CAMERA)
-                                } else Modifier),
-                                interactionSource = if (chooser) cameraInteraction else null,
-                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)) {
+                            Card(
+                                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+                            ) {
                                 Box(Modifier.fillMaxWidth()) {
                                     Column(Modifier.fillMaxWidth().padding(KanakoUiProfile.homeCardInset), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                         Row(
@@ -499,6 +483,12 @@ fun HomeScreen(
                                                 onFinished = { if (cameraLaunching) cameraPlaybackStarted = true }
                                             )
                                         }
+                                        if (!ready) {
+                                            AccessStatusBadge(
+                                                text = stringResource(R.string.home_camera_ready_badge),
+                                                granted = true
+                                            )
+                                        }
                                         Button(
                                             onClick = {
                                                 val home = homeCoordinates
@@ -510,9 +500,8 @@ fun HomeScreen(
                                                 cameraPlaybackVersion++
                                                 cameraLaunching = true
                                             },
-                                            enabled = tutorialAllows("camera_card") && !cameraLaunching,
-                                            modifier = Modifier.align(Alignment.CenterHorizontally).then(readingActionModifier)
-                                                .tutorialTarget("camera_open", parent = "camera_card"),
+                                            enabled = !cameraLaunching,
+                                            modifier = Modifier.align(Alignment.CenterHorizontally).then(readingActionModifier),
                                             colors = ButtonDefaults.buttonColors(
                                                 containerColor = MaterialTheme.colorScheme.primary,
                                                 contentColor = MaterialTheme.colorScheme.onPrimary
@@ -532,23 +521,9 @@ fun HomeScreen(
                                 }
                             }
                         }
-                        AnimatedVisibility(
-                            visible = showTutorialInvitation,
-                            enter = fadeIn(tween(if (animationsEnabled) KanakoUiProfile.contentDuration else 0)) +
-                                expandVertically(tween(if (animationsEnabled) KanakoUiProfile.expandDuration else 0)),
-                            exit = fadeOut(tween(if (animationsEnabled) KanakoUiProfile.contentDuration else 0)) +
-                                shrinkVertically(tween(if (animationsEnabled) KanakoUiProfile.expandDuration else 0))
-                        ) {
-                            TutorialInvitation(
-                                onStart = onNavigateToTutorial,
-                                onDismiss = onDismissTutorialInvitation,
-                                enabled = showTutorialInvitation
-                            )
-                        }
                     }
                     TextButton(
                         onClick = onNavigateToHowItWorks,
-                        enabled = focus == null,
                         modifier = Modifier.padding(top = KanakoUiProfile.homeCardGap)
                             .heightIn(min = 48.dp).background(accessoryColor, CircleShape)
                     ) {
@@ -580,9 +555,8 @@ private fun PermissionRequirement(
     onAction: () -> Unit,
     modifier: Modifier = Modifier,
     connecting: Boolean = false,
-    enabled: Boolean = true,
-    actionModifier: Modifier = Modifier,
-    status: String? = null
+    status: String? = null,
+    hint: String? = null
 ) {
     val statusText = status ?: stringResource(when {
         connecting -> R.string.setup_allowed_connecting
@@ -594,7 +568,138 @@ private fun PermissionRequirement(
         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
         Text(description, style = MaterialTheme.typography.bodySmall)
         AccessStatusBadge(statusText, granted = granted, connecting = connecting)
-        OutlinedButton(onClick = onAction, enabled = enabled, modifier = actionModifier) { Text(action, fontWeight = FontWeight.Bold) }
+        OutlinedButton(onClick = onAction) { Text(action, fontWeight = FontWeight.Bold) }
+        if (hint != null) {
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun ActiveSetupStepCard(
+    stepLabel: String,
+    title: String,
+    description: String,
+    status: String,
+    action: String,
+    onAction: () -> Unit,
+    containerColor: androidx.compose.ui.graphics.Color,
+    modifier: Modifier = Modifier,
+    connecting: Boolean = false,
+    hint: String? = null
+) {
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = containerColor
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp).semantics(mergeDescendants = true) {},
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    stepLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                AccessStatusBadge(status, granted = false, connecting = connecting)
+            }
+            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Text(
+                description,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(
+                onClick = onAction,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Text(action, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            }
+            if (hint != null) {
+                Text(
+                    hint,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompletedSetupStepRow(
+    title: String,
+    status: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Rounded.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.secondary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+        }
+        AccessStatusBadge(status, granted = true)
+    }
+}
+
+@Composable
+private fun UpcomingSetupStepRow(
+    title: String,
+    status: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 2.dp)
+            .semantics(mergeDescendants = true) {},
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                Icons.Rounded.RadioButtonUnchecked,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                title,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(
+            status,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
     }
 }
 

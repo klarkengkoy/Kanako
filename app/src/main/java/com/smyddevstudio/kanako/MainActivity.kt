@@ -2,6 +2,8 @@ package com.smyddevstudio.kanako
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,13 +28,27 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         consumeTileStartRequest(intent)
         enableEdgeToEdge()
+
+        var initialContentReady = false
         setContent {
             KanakoTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
-                    KanakoApp(startCaptureRequest = startCaptureRequest)
+                    KanakoApp(
+                        startCaptureRequest = startCaptureRequest,
+                        onInitialContentReady = { initialContentReady = true }
+                    )
                 }
             }
         }
+
+        val content = findViewById<View>(android.R.id.content)
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (!initialContentReady) return false
+                content.viewTreeObserver.removeOnPreDrawListener(this)
+                return true
+            }
+        })
     }
 
     override fun onNewIntent(intent: Intent) {

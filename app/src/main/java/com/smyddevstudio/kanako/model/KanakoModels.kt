@@ -46,6 +46,7 @@ enum class FabDocking(val label: String) {
     FLOATING("Floating Overlay")
 }
 
+@Deprecated("Legacy tutorial route state")
 @Serializable
 enum class TutorialPath { FLOATING, CAMERA }
 
@@ -62,14 +63,12 @@ data class KanakoPreferences(
     val hasSavedFloatingPosition: Boolean = false,
     val autoHideOnKeyboard: Boolean = true,
     val autoReadAfterScroll: Boolean = false,
-    val offerAutoRead: Boolean = false,
-    val offerGuidedSetup: Boolean = false,
     val hasAcceptedSnapshotDisclosure: Boolean = false,
     val isOverlayActive: Boolean = false,
     val isAutoTranslateEnabled: Boolean = false,
     val isDarkMode: Boolean = false,
     val hasDeniedCameraPermission: Boolean = false,
-    val hasSeenTutorialInvitation: Boolean = false,
-    val completedTutorial: Boolean = false,
+    val hasCompletedCameraTip: Boolean = false,
+    val hasCompletedFloatingTip: Boolean = false,
     val hasAcceptedAutoReadDisclosure: Boolean = false
 )

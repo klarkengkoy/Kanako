@@ -240,27 +240,26 @@ private fun AccountStatusSummary(
     val subscription = grant?.paidAccess as? PaidAccess.Subscription
     val trialActive = grant?.trialRemaining(state.elapsedMillis)?.let { it > 0 } == true
     val checking = grant == null || state.subscriptionNeedsRefresh
-    val expired = !checking && !state.hasPaidAccess && !state.testSession &&
-        grant.trialAvailable == false && !trialActive
+    val expired = !checking && !state.hasPaidAccess && !state.testSession && !grant.trialAvailable && !trialActive
     val status = when {
         checking -> R.string.account_status_checking
         state.testSession -> R.string.account_test_session
-        state.hasPaidAccess -> when (grant?.plan) {
+        state.hasPaidAccess -> when (grant.plan) {
             PurchasePlan.MONTHLY -> R.string.account_monthly_active
             PurchasePlan.YEARLY -> R.string.account_yearly_active
             PurchasePlan.LIFETIME -> R.string.account_lifetime
-            null -> if (grant?.paidAccess == PaidAccess.Lifetime) R.string.account_lifetime else R.string.account_paid
+            null -> if (grant.paidAccess == PaidAccess.Lifetime) R.string.account_lifetime else R.string.account_paid
         }
         trialActive -> R.string.account_trial_active
-        grant?.trialAvailable == true -> R.string.account_trial_not_started
+        grant.trialAvailable -> R.string.account_trial_not_started
         else -> R.string.account_status_expired
     }
     val deadline = when {
-        checking || state.testSession || grant?.paidAccess == PaidAccess.Lifetime -> null
+        checking || state.testSession || grant.paidAccess == PaidAccess.Lifetime -> null
         state.hasPaidAccess -> subscription?.expiresAtMillis
-        trialActive -> grant?.trialEndsAtMillis
+        trialActive -> grant.trialEndsAtMillis
         subscription != null -> subscription.expiresAtMillis
-        else -> grant?.trialEndsAtMillis?.takeIf { it > 0 }
+        else -> grant.trialEndsAtMillis.takeIf { it > 0 }
     }
     val deadlineLabel = when {
         state.hasPaidAccess || subscription != null -> R.string.account_valid_until
@@ -275,12 +274,12 @@ private fun AccountStatusSummary(
             shape = RoundedCornerShape(12.dp),
             color = when {
                 expired -> MaterialTheme.colorScheme.errorContainer
-                checking || grant?.trialAvailable == true -> MaterialTheme.colorScheme.surfaceContainerHighest
+                checking || grant.trialAvailable -> MaterialTheme.colorScheme.surfaceContainerHighest
                 else -> MaterialTheme.colorScheme.secondaryContainer
             },
             contentColor = when {
                 expired -> MaterialTheme.colorScheme.onErrorContainer
-                checking || grant?.trialAvailable == true -> MaterialTheme.colorScheme.onSurface
+                checking || grant.trialAvailable -> MaterialTheme.colorScheme.onSurface
                 else -> MaterialTheme.colorScheme.onSecondaryContainer
             }
         ) {
@@ -304,7 +303,7 @@ private fun AccountStatusSummary(
 @Composable
 private fun SubscribedAccountPreview() {
     com.smyddevstudio.kanako.ui.theme.KanakoTheme {
-        androidx.compose.material3.Surface {
+        Surface {
             AccountSettingsContent(
                 state = AccountState(
                     configured = true, userId = "preview", email = "reader@example.com",

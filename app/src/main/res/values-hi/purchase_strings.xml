@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">खरीदारी के विकल्प</string>
-    <string name="purchase_intro">ट्रायल के लिए पैसे नहीं कटते और सदस्यता शुरू नहीं होती। चुनें कि आप Kanako के साथ कैसे पढ़ना जारी रखना चाहते हैं।</string>
     <string name="purchase_monthly">मासिक</string>
     <string name="purchase_yearly">सालाना</string>
     <string name="purchase_lifetime">आजीवन</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">Google Play में रद्द करने तक मासिक और सालाना प्लान का अपने-आप नवीनीकरण होता है। पूरी कीमत और बिलिंग अवधि ऊपर दी गई है और खरीदने से पहले पुष्टि की जाएगी। अगर आप नवीनीकरण रद्द करते हैं, तो जिस अवधि के लिए आपने भुगतान किया है, उसके अंत तक आपकी पहुँच बनी रहेगी।</string>
     <string name="purchase_lifetime_terms">आजीवन प्लान एक बार खरीदने पर Kanako की सशुल्क रीडिंग सुविधाएँ स्थायी रूप से मिलती हैं। इसका नवीनीकरण नहीं होता।</string>
     <string name="purchase_restore">खरीदारी बहाल करें</string>
-    <string name="purchase_help">सहायता</string>
-    <string name="purchase_privacy">निजता नीति</string>
     <string name="purchase_close">बंद करें</string>
-    <string name="purchase_continue">पढ़ना जारी रखें</string>
-    <string name="purchase_access_ready">सशुल्क सुविधाएँ उपलब्ध हैं।</string>
     <string name="purchase_pending">आपका भुगतान बाकी है। भुगतान पूरा होने और उसकी पुष्टि होने के बाद आपको पहुँच मिलेगी।</string>
     <string name="purchase_loading">Google Play की जाँच हो रही है…</string>
     <string name="purchase_verifying">आपकी खरीदारी की पुष्टि हो रही है…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">इस Google Play खाते में कोई चालू खरीदारी नहीं मिली।</string>
     <string name="purchase_retry">फिर कोशिश करें</string>
     <string name="purchase_option_unavailable">इस Google Play खाते के लिए उपलब्ध नहीं है</string>
-    <string name="purchase_trial_offer">7 दिन के लिए पढ़ने की सभी सुविधाएँ आज़माएँ। कोई भुगतान नहीं करना है। सदस्यता अपने-आप शुरू नहीं होती।</string>
-    <string name="purchase_start_trial">7 दिन का मुफ़्त ट्रायल शुरू करें</string>
+    <string name="purchase_trial_title">Kanako को %1$d दिन मुफ़्त आज़माएँ</string>
+    <string name="purchase_trial_offer">%1$d दिन के लिए पढ़ने की सभी सुविधाएँ आज़माएँ। कोई भुगतान नहीं करना है। सदस्यता अपने-आप शुरू नहीं होती।</string>
+    <string name="purchase_start_trial">%1$d दिन का मुफ़्त ट्रायल शुरू करें</string>
+    <string name="purchase_see_plans">सशुल्क प्लान देखें</string>
+    <string name="purchase_hide_plans">सशुल्क प्लान छिपाएँ</string>
     <string name="purchase_continue_trial">मुफ़्त ट्रायल जारी रखें</string>
     <string name="purchase_trial_active">आपका मुफ़्त ट्रायल चल रहा है। यह %1$s को खत्म होगा।</string>
     <string name="purchase_trial_ended">मुफ़्त ट्रायल खत्म हो गया है। पढ़ना जारी रखने के लिए प्लान चुनें।</string>

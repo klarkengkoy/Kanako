@@ -56,7 +56,8 @@ internal class AccountCoordinator(context: Context) {
     private val mutableState = MutableStateFlow(AccountState(
         configured = auth != null,
         issue = if (auth == null) AccountIssue.SETUP else null,
-        accessServiceConfigured = server != null
+        accessServiceConfigured = server != null,
+        initialAuthResolved = auth == null
     ))
     val state = mutableState.asStateFlow()
     private val cache = AccountGrantCache(app)
@@ -117,9 +118,12 @@ internal class AccountCoordinator(context: Context) {
                     it.copy(
                         email = user.email,
                         displayName = user.displayName,
-                        profilePhotoUrl = user.photoUrl?.toString()
+                        profilePhotoUrl = user.photoUrl?.toString(),
+                        initialAuthResolved = true
                     )
                 }
+            } else if (!state.value.initialAuthResolved) {
+                mutableState.update { it.copy(initialAuthResolved = true) }
             }
         }
         if (server != null) scope.launch {
@@ -130,7 +134,7 @@ internal class AccountCoordinator(context: Context) {
                 val elapsed = SystemClock.elapsedRealtime()
                 mutableState.update { it.copy(elapsedMillis = elapsed) }
                 if (wasAllowed && !canReadNow()) {
-                    stopReading()
+                    if (!ReadingAccess.allowedNow()) stopReading()
                     if (state.value.subscriptionNeedsRefresh || !state.value.hasFreshGrant) refresh()
                 }
                 if (elapsed >= nextRefresh) {
@@ -196,7 +200,7 @@ internal class AccountCoordinator(context: Context) {
                     if (error is FirebaseAuthInvalidUserException ||
                         error is AccountServerException && error.status in setOf(401, 403, 410)) {
                         mutableState.update { it.copy(grant = null) }
-                        stopReading()
+                        if (!ReadingAccess.allowedNow()) stopReading()
                         clearCachedGrant(user.uid)
                     }
                     if (revision == requestRevision && responseOrder.isCurrent(request)) {
@@ -359,7 +363,7 @@ internal class AccountCoordinator(context: Context) {
             }
             billingStore?.refresh()
         }
-        if (!canReadNow()) stopReading()
+        if (!ReadingAccess.allowedNow()) stopReading()
         val grantRevision = revision
         cacheMutex.withLock {
             if (revision == grantRevision && auth.currentUser?.uid == grant.userId && state.value.grant === grant) {
@@ -369,6 +373,7 @@ internal class AccountCoordinator(context: Context) {
         return true
     }
 
+    // TODO: Restore paywall prompt behavior for production release when returning the paywall.
     fun requestPaywall() {
         mutableState.update { if (it.hasFreshGrant && !it.testSession && !it.hasPaidAccess) it.copy(paywallRequested = true) else it }
     }

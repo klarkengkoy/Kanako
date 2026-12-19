@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">Purchase options</string>
-    <string name="purchase_intro">The trial does not charge you or start a subscription. Choose how you would like to keep reading with Kanako.</string>
     <string name="purchase_monthly">Monthly</string>
     <string name="purchase_yearly">Yearly</string>
     <string name="purchase_lifetime">Lifetime</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">Monthly and yearly plans renew automatically until cancelled in Google Play. The full price and billing period are shown above and confirmed before purchase. If you cancel renewal, you keep access until the end of the period you already paid for.</string>
     <string name="purchase_lifetime_terms">Lifetime is a one-time purchase for permanent access to Kanako’s paid reading features. It does not renew.</string>
     <string name="purchase_restore">Restore purchases</string>
-    <string name="purchase_help">Help</string>
-    <string name="purchase_privacy">Privacy policy</string>
     <string name="purchase_close">Close</string>
-    <string name="purchase_continue">Continue reading</string>
-    <string name="purchase_access_ready">Your paid access is available.</string>
     <string name="purchase_pending">Your payment is pending. Access will be available after payment is completed and verified.</string>
     <string name="purchase_loading">Checking Google Play…</string>
     <string name="purchase_verifying">Verifying your purchase…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">No active purchase was found for this Google Play account.</string>
     <string name="purchase_retry">Try again</string>
     <string name="purchase_option_unavailable">Unavailable for this Google Play account</string>
-    <string name="purchase_trial_offer">Try all reading features for seven days. No payment required. No automatic subscription.</string>
-    <string name="purchase_start_trial">Start 7-day free trial</string>
+    <string name="purchase_trial_title">Try Kanako free for %1$d days</string>
+    <string name="purchase_trial_offer">Try all reading features for %1$d days. No payment required. No automatic subscription.</string>
+    <string name="purchase_start_trial">Start %1$d-day free trial</string>
+    <string name="purchase_see_plans">See paid plans</string>
+    <string name="purchase_hide_plans">Hide paid plans</string>
     <string name="purchase_continue_trial">Continue free trial</string>
     <string name="purchase_trial_active">You’re already on your free trial. It ends %1$s.</string>
     <string name="purchase_trial_ended">Your free trial has ended. Choose a plan to keep reading.</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">Options d’achat</string>
-    <string name="purchase_intro">L’essai ne vous facture rien et ne démarre aucun abonnement. Choisissez comment continuer à lire avec Kanako.</string>
     <string name="purchase_monthly">Mensuel</string>
     <string name="purchase_yearly">Annuel</string>
     <string name="purchase_lifetime">À vie</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">Les formules mensuelles et annuelles sont renouvelées automatiquement jusqu’à leur résiliation dans Google Play. Le prix total et la période de facturation figurent ci-dessus et sont confirmés avant l’achat. Si vous annulez le renouvellement, vous gardez votre accès jusqu’à la fin de la période déjà payée.</string>
     <string name="purchase_lifetime_terms">L’offre à vie donne un accès permanent aux fonctions de lecture payantes de Kanako avec un seul paiement. Elle ne se renouvelle pas.</string>
     <string name="purchase_restore">Restaurer les achats</string>
-    <string name="purchase_help">Aide</string>
-    <string name="purchase_privacy">Politique de confidentialité</string>
     <string name="purchase_close">Fermer</string>
-    <string name="purchase_continue">Continuer à lire</string>
-    <string name="purchase_access_ready">Votre accès payant est disponible.</string>
     <string name="purchase_pending">Votre paiement est en attente. L’accès sera disponible après son traitement et sa vérification.</string>
     <string name="purchase_loading">Vérification de Google Play…</string>
     <string name="purchase_verifying">Vérification de votre achat…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">Aucun achat actif n’a été trouvé pour ce compte Google Play.</string>
     <string name="purchase_retry">Réessayer</string>
     <string name="purchase_option_unavailable">Indisponible pour ce compte Google Play</string>
-    <string name="purchase_trial_offer">Essayez toutes les fonctions de lecture pendant sept jours. Aucun paiement requis. Aucun abonnement automatique.</string>
-    <string name="purchase_start_trial">Commencer l’essai gratuit de 7 jours</string>
+    <string name="purchase_trial_title">Essayez Kanako gratuitement pendant %1$d jours</string>
+    <string name="purchase_trial_offer">Essayez toutes les fonctions de lecture pendant %1$d jours. Aucun paiement requis. Aucun abonnement automatique.</string>
+    <string name="purchase_start_trial">Commencer l’essai gratuit de %1$d jours</string>
+    <string name="purchase_see_plans">Voir les forfaits payants</string>
+    <string name="purchase_hide_plans">Masquer les forfaits payants</string>
     <string name="purchase_continue_trial">Continuer l’essai gratuit</string>
     <string name="purchase_trial_active">Votre essai gratuit est déjà en cours. Il se termine le %1$s.</string>
     <string name="purchase_trial_ended">Votre essai gratuit est terminé. Choisissez une formule pour continuer à lire.</string>

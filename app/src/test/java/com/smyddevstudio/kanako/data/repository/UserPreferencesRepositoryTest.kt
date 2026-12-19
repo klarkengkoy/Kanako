@@ -48,124 +48,73 @@ class UserPreferencesRepositoryTest {
     }
 
     @Test
-    fun guidedIntroductionIsFreshInstallOnlyAndDismissalDoesNotGrantConsent() = runTest(testDispatcher) {
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        assertTrue(repository.userPreferencesFlow.first().offerGuidedSetup)
-        repository.dismissGuidedSetup()
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        val preferences = repository.userPreferencesFlow.first()
-        assertFalse(preferences.offerGuidedSetup)
-        assertFalse(preferences.hasAcceptedSnapshotDisclosure)
-        assertFalse(preferences.autoReadAfterScroll)
-        assertFalse(preferences.completedTutorial)
-        assertTrue(preferences.offerAutoRead)
+    fun freshInstallSeesFirstUseTipsEvenAfterAcceptingSnapshotDisclosure() = runTest(testDispatcher) {
+        val initial = repository.userPreferencesFlow.first()
+        assertFalse(initial.hasCompletedCameraTip)
+        assertFalse(initial.hasCompletedFloatingTip)
+        repository.acceptSnapshotDisclosure()
+        val afterDisclosure = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
+        assertTrue(afterDisclosure.hasAcceptedSnapshotDisclosure)
+        assertFalse(afterDisclosure.hasCompletedFloatingTip)
+        assertFalse(afterDisclosure.hasCompletedCameraTip)
+        assertFalse(afterDisclosure.autoReadAfterScroll)
+        assertFalse(afterDisclosure.isOverlayActive)
     }
 
     @Test
-    fun updatesDoNotOfferGuidedIntroduction() = runTest(testDispatcher) {
-        repository.initializeAutoReadOffer(isNewInstallation = false)
-        assertFalse(repository.userPreferencesFlow.first().offerGuidedSetup)
-    }
-
-    @Test
-    fun newInstallationOffersAutoReadWithoutActivatingBeforeConsent() = runTest(testDispatcher) {
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        assertTrue(repository.userPreferencesFlow.first().offerAutoRead)
-        assertFalse(repository.userPreferencesFlow.first().autoReadAfterScroll)
-        assertFalse(repository.userPreferencesFlow.first().hasAcceptedSnapshotDisclosure)
-        repository.updateAutoReadAfterScroll(true)
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        val restored = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
-        assertFalse(restored.offerAutoRead)
-        assertTrue(restored.autoReadAfterScroll)
-        assertFalse(restored.hasAcceptedSnapshotDisclosure)
-        assertFalse(restored.isOverlayActive)
-    }
-
-    @Test
-    fun decliningNewInstallOfferPersistsAndDoesNotReappear() = runTest(testDispatcher) {
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        repository.updateAutoReadAfterScroll(false)
-        UserPreferencesRepository(testDataStore).initializeAutoReadOffer(isNewInstallation = true)
-        assertFalse(repository.userPreferencesFlow.first().offerAutoRead)
-        assertFalse(repository.userPreferencesFlow.first().autoReadAfterScroll)
-    }
-
-    @Test
-    fun upgradesAndExistingPreferencesNeverReceiveNewInstallOffer() = runTest(testDispatcher) {
-        repository.updateFabOffset(480, 620)
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        val prefs = repository.userPreferencesFlow.first()
-        assertFalse(prefs.offerAutoRead)
-        assertFalse(prefs.autoReadAfterScroll)
-        assertEquals(480, prefs.fabOffsetX)
-        assertEquals(620, prefs.fabOffsetY)
-    }
-
-    @Test
-    fun emptyUpgradeAndExplicitExistingAutoReadChoiceArePreserved() = runTest(testDispatcher) {
-        repository.initializeAutoReadOffer(isNewInstallation = false)
-        assertFalse(repository.userPreferencesFlow.first().offerAutoRead)
-        repository.updateAutoReadAfterScroll(true)
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        assertTrue(repository.userPreferencesFlow.first().autoReadAfterScroll)
-        assertFalse(repository.userPreferencesFlow.first().offerAutoRead)
-    }
-
-    @Test
-    fun dismissingTutorialPreservesExistingReadingChoicesAndConsent() = runTest(testDispatcher) {
+    fun completingAndResettingTipsPreservesReadingChoicesAndConsent() = runTest(testDispatcher) {
         repository.updateScriptType(ScriptType.ROMAJI)
         repository.updateFabOffset(480, 620)
-        repository.updateAutoReadAfterScroll(true)
         repository.acceptSnapshotDisclosure()
-        val before = repository.userPreferencesFlow.first()
-        repository.dismissTutorialInvitation()
-        val restored = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
-        assertEquals(before.copy(hasSeenTutorialInvitation = true), restored)
+        repository.updateAutoReadAfterScroll(true)
+        repository.completeCameraTip()
+        repository.completeFloatingTip()
+        val completed = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
+        assertTrue(completed.hasCompletedCameraTip)
+        assertTrue(completed.hasCompletedFloatingTip)
+        assertEquals(ScriptType.ROMAJI, completed.scriptType)
+        assertEquals(480, completed.fabOffsetX)
+        assertEquals(620, completed.fabOffsetY)
+        assertTrue(completed.hasAcceptedSnapshotDisclosure)
+        assertTrue(completed.autoReadAfterScroll)
+
+        repository.resetFirstUseTips()
+        val reset = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
+        assertFalse(reset.hasCompletedCameraTip)
+        assertFalse(reset.hasCompletedFloatingTip)
+        assertTrue(reset.hasAcceptedSnapshotDisclosure)
+        assertTrue(reset.autoReadAfterScroll)
     }
 
     @Test
-    fun unifiedCompletionSurvivesRecreationWithoutGrantingAccessOrAutoRead() = runTest(testDispatcher) {
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        val before = repository.userPreferencesFlow.first()
-        repository.completeTutorial()
+    fun legacyUpgradedUsersWithPriorConsentOrTutorialSkipFirstUseTips() = runTest(testDispatcher) {
+        testDataStore.edit { stored ->
+            stored[booleanPreferencesKey("snapshot_disclosure_accepted")] = true
+        }
+        val upgradedConsent = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
+        assertTrue(upgradedConsent.hasCompletedFloatingTip)
+        assertFalse(upgradedConsent.hasCompletedCameraTip)
+
+        testDataStore.edit { stored ->
+            stored[booleanPreferencesKey("tutorial_camera_completed")] = true
+        }
+        val upgradedCamera = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
+        assertTrue(upgradedCamera.hasCompletedCameraTip)
+        assertTrue(upgradedCamera.hasCompletedFloatingTip)
+    }
+
+    @Test
+    fun legacyUnifiedTutorialCompletionMarksBothFirstUseTipsCompleted() = runTest(testDispatcher) {
+        repository.updateScriptType(ScriptType.ROMAJI)
+        testDataStore.edit { stored ->
+            stored[booleanPreferencesKey("tutorial_completed")] = true
+        }
         val restored = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
-        assertEquals(before.copy(hasSeenTutorialInvitation = true, offerGuidedSetup = false,
-            completedTutorial = true), restored)
+        assertTrue(restored.hasCompletedCameraTip)
+        assertTrue(restored.hasCompletedFloatingTip)
+        assertEquals(ScriptType.ROMAJI, restored.scriptType)
         assertFalse(restored.hasAcceptedSnapshotDisclosure)
         assertFalse(restored.autoReadAfterScroll)
-        assertFalse(restored.isOverlayActive)
-        assertTrue(restored.offerAutoRead)
-    }
-
-    @Test
-    fun eitherLegacyCompletionCountsWithoutReofferingOrChangingPreferences() = runTest(testDispatcher) {
-        repository.updateScriptType(ScriptType.ROMAJI)
-        repository.updateFabOffset(480, 620)
-        val oldKeys = listOf("tutorial_floating_completed", "tutorial_camera_completed")
-        for (key in oldKeys) {
-            testDataStore.edit { stored ->
-                oldKeys.forEach { stored[booleanPreferencesKey(it)] = false }
-                stored[booleanPreferencesKey(key)] = true
-                stored[booleanPreferencesKey("guided_setup_pending")] = true
-            }
-            val restored = UserPreferencesRepository(testDataStore).userPreferencesFlow.first()
-            assertTrue(restored.completedTutorial)
-            assertFalse(restored.offerGuidedSetup)
-            assertEquals(ScriptType.ROMAJI, restored.scriptType)
-            assertEquals(480, restored.fabOffsetX)
-            assertEquals(620, restored.fabOffsetY)
-            assertFalse(restored.hasAcceptedSnapshotDisclosure)
-            assertFalse(restored.autoReadAfterScroll)
-        }
-    }
-
-    @Test
-    fun tutorialDismissalDoesNotAcceptOrDismissTheSeparateAutoReadOffer() = runTest(testDispatcher) {
-        repository.initializeAutoReadOffer(isNewInstallation = true)
-        val before = repository.userPreferencesFlow.first()
-        repository.dismissTutorialInvitation()
-        assertEquals(before.copy(hasSeenTutorialInvitation = true), repository.userPreferencesFlow.first())
     }
 
     @Test
@@ -240,7 +189,6 @@ class UserPreferencesRepositoryTest {
     fun testUpdateScriptType() = runTest(testDispatcher) {
         repository.updateScriptType(ScriptType.ROMAJI)
         val restored = UserPreferencesRepository(testDataStore)
-        restored.initializeAutoReadOffer(isNewInstallation = true)
         val prefs = restored.userPreferencesFlow.first()
         assertEquals(ScriptType.ROMAJI, prefs.scriptType)
     }

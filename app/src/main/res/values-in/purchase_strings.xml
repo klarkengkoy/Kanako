@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">Opsi pembelian</string>
-    <string name="purchase_intro">Uji coba tidak menagih pembayaran atau memulai langganan. Pilih cara untuk melanjutkan membaca dengan Kanako.</string>
     <string name="purchase_monthly">Bulanan</string>
     <string name="purchase_yearly">Tahunan</string>
     <string name="purchase_lifetime">Seumur hidup</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">Paket bulanan dan tahunan diperpanjang otomatis sampai dibatalkan di Google Play. Harga dan periode penagihan ditampilkan di atas dan dikonfirmasi sebelum pembelian. Jika Anda membatalkan perpanjangan, akses tetap tersedia hingga akhir periode yang sudah Anda bayar.</string>
     <string name="purchase_lifetime_terms">Paket seumur hidup dibeli sekali untuk akses permanen ke fitur baca berbayar Kanako. Paket ini tidak diperpanjang.</string>
     <string name="purchase_restore">Pulihkan pembelian</string>
-    <string name="purchase_help">Bantuan</string>
-    <string name="purchase_privacy">Kebijakan privasi</string>
     <string name="purchase_close">Tutup</string>
-    <string name="purchase_continue">Lanjut membaca</string>
-    <string name="purchase_access_ready">Akses berbayar Anda tersedia.</string>
     <string name="purchase_pending">Pembayaran tertunda. Akses tersedia setelah pembayaran selesai dan diverifikasi.</string>
     <string name="purchase_loading">Memeriksa Google Play…</string>
     <string name="purchase_verifying">Memverifikasi pembelian…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">Tidak ditemukan pembelian aktif untuk akun Google Play ini.</string>
     <string name="purchase_retry">Coba lagi</string>
     <string name="purchase_option_unavailable">Tidak tersedia untuk akun Google Play ini</string>
-    <string name="purchase_trial_offer">Coba semua fitur membaca selama 7 hari. Tanpa pembayaran. Tanpa langganan otomatis.</string>
-    <string name="purchase_start_trial">Mulai uji coba gratis 7 hari</string>
+    <string name="purchase_trial_title">Coba Kanako gratis selama %1$d hari</string>
+    <string name="purchase_trial_offer">Coba semua fitur membaca selama %1$d hari. Tanpa pembayaran. Tanpa langganan otomatis.</string>
+    <string name="purchase_start_trial">Mulai uji coba gratis %1$d hari</string>
+    <string name="purchase_see_plans">Lihat paket berbayar</string>
+    <string name="purchase_hide_plans">Sembunyikan paket berbayar</string>
     <string name="purchase_continue_trial">Lanjutkan uji coba gratis</string>
     <string name="purchase_trial_active">Anda sedang dalam masa uji coba gratis. Uji coba berakhir %1$s.</string>
     <string name="purchase_trial_ended">Uji coba gratis telah berakhir. Pilih paket untuk melanjutkan membaca.</string>

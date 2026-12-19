@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import com.smyddevstudio.kanako.model.TutorialPath
 
+@Suppress("DEPRECATION")
 sealed interface Screen : NavKey {
     @Serializable
     data object Home : Screen
@@ -14,6 +15,7 @@ sealed interface Screen : NavKey {
     @Serializable
     data class Help(val topic: HelpTopic) : Screen
 
+    @Deprecated("Restored legacy stacks return to Home")
     @Serializable
     data class Tutorial(val path: TutorialPath? = null) : Screen
 

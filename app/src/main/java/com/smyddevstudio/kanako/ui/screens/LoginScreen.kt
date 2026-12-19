@@ -9,9 +9,12 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
+import com.smyddevstudio.kanako.ui.components.AnimatedMascot
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -90,11 +93,22 @@ internal fun LoginDialog(
             verticalArrangement = Arrangement.spacedBy(KanakoUiProfile.dialogSectionGap)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(KanakoUiProfile.dialogHeadingGap)) {
-                Text(
-                    stringResource(R.string.account_welcome),
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.semantics { heading() }
-                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    AnimatedMascot(
+                        animationRes = R.drawable.kanako_welcome_wave,
+                        size = 56.dp,
+                        staticRes = R.drawable.kanako_mascot,
+                        holdLastFrame = true
+                    )
+                    Text(
+                        stringResource(R.string.account_welcome),
+                        style = MaterialTheme.typography.headlineMedium,
+                        modifier = Modifier.semantics { heading() }
+                    )
+                }
             }
             AccountSettingsContent(
                 state = state,

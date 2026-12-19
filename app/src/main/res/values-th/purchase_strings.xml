@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">ตัวเลือกการซื้อ</string>
-    <string name="purchase_intro">การทดลองใช้ไม่มีค่าใช้จ่ายและไม่เริ่มการสมัครใช้บริการ เลือกวิธีอ่านต่อด้วย Kanako</string>
     <string name="purchase_monthly">รายเดือน</string>
     <string name="purchase_yearly">รายปี</string>
     <string name="purchase_lifetime">ตลอดชีพ</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">แพ็กเกจรายเดือนและรายปีต่ออายุอัตโนมัติจนกว่าจะยกเลิกใน Google Play ราคาเต็มและรอบการเรียกเก็บเงินแสดงอยู่ด้านบนและจะได้รับการยืนยันก่อนซื้อ หากยกเลิกการต่ออายุ คุณยังใช้งานได้จนถึงสิ้นสุดรอบที่ชำระเงินแล้ว</string>
     <string name="purchase_lifetime_terms">แพ็กเกจตลอดชีพซื้อครั้งเดียวเพื่อใช้ฟีเจอร์การอ่านแบบชำระเงินของ Kanako ได้ถาวร ไม่มีการต่ออายุ</string>
     <string name="purchase_restore">กู้คืนการซื้อ</string>
-    <string name="purchase_help">ความช่วยเหลือ</string>
-    <string name="purchase_privacy">นโยบายความเป็นส่วนตัว</string>
     <string name="purchase_close">ปิด</string>
-    <string name="purchase_continue">อ่านต่อ</string>
-    <string name="purchase_access_ready">ใช้สิทธิ์แบบชำระเงินได้แล้ว</string>
     <string name="purchase_pending">กำลังรอการชำระเงิน คุณจะได้รับสิทธิ์เมื่อชำระเสร็จและได้รับการตรวจสอบ</string>
     <string name="purchase_loading">กำลังตรวจสอบ Google Play…</string>
     <string name="purchase_verifying">กำลังตรวจสอบการซื้อ…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">ไม่พบการซื้อที่ยังใช้ได้สำหรับบัญชี Google Play นี้</string>
     <string name="purchase_retry">ลองอีกครั้ง</string>
     <string name="purchase_option_unavailable">ใช้ไม่ได้สำหรับบัญชี Google Play นี้</string>
-    <string name="purchase_trial_offer">ลองใช้ฟีเจอร์การอ่านทั้งหมด7วัน ไม่ต้องชำระเงิน ไม่มีการสมัครอัตโนมัติ</string>
-    <string name="purchase_start_trial">เริ่มทดลองใช้ฟรี 7 วัน</string>
+    <string name="purchase_trial_title">ทดลองใช้ Kanako ฟรี %1$d วัน</string>
+    <string name="purchase_trial_offer">ลองใช้ฟีเจอร์การอ่านทั้งหมด%1$dวัน ไม่ต้องชำระเงิน ไม่มีการสมัครอัตโนมัติ</string>
+    <string name="purchase_start_trial">เริ่มทดลองใช้ฟรี %1$d วัน</string>
+    <string name="purchase_see_plans">ดูแพ็กเกจแบบชำระเงิน</string>
+    <string name="purchase_hide_plans">ซ่อนแพ็กเกจแบบชำระเงิน</string>
     <string name="purchase_continue_trial">ทดลองใช้ฟรีต่อ</string>
     <string name="purchase_trial_active">คุณอยู่ในช่วงทดลองใช้ฟรี การทดลองใช้จะสิ้นสุด %1$s</string>
     <string name="purchase_trial_ended">การทดลองใช้ฟรีสิ้นสุดแล้ว เลือกแพ็กเกจเพื่ออ่านต่อ</string>

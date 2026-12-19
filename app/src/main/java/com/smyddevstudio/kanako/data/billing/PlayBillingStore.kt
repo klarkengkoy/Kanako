@@ -189,7 +189,7 @@ internal class PlayBillingStore(
             if (plan != null && offer.offerId == null && offer.offerToken.isNotBlank() && phase != null &&
                 phase.priceAmountMicros > 0 && phase.billingPeriod == expectedPeriod &&
                 phase.recurrenceMode == ProductDetails.RecurrenceMode.INFINITE_RECURRING) {
-                available[plan] = ProductOffer(subscription!!, offer.offerToken,
+                available[plan] = ProductOffer(subscription, offer.offerToken,
                     StoreOffer(plan, phase.formattedPrice))
             }
         }

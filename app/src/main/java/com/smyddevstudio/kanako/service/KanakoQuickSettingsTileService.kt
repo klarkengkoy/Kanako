@@ -84,6 +84,7 @@ class KanakoQuickSettingsTileService : TileService() {
         }
     }
 
+    @Suppress("DEPRECATION") // Android 13 and earlier require the Intent overload.
     @SuppressLint("StartActivityAndCollapseDeprecated")
     private fun startActivityAndCollapseLegacy(intent: Intent) {
         startActivityAndCollapse(intent)

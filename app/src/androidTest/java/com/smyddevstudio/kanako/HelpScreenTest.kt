@@ -1,6 +1,7 @@
 package com.smyddevstudio.kanako
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -41,10 +42,15 @@ class HelpScreenTest {
     }
 
     @Test fun cameraTopicShowsCameraReferenceWithoutFloatingSetupInstructions() {
-        compose.setContent { KanakoTheme { HowItWorksScreen(onBack = {}) } }
+        var resets = 0
+        compose.setContent { KanakoTheme { HowItWorksScreen(onBack = {}, onResetFirstUseTips = { resets++ }) } }
         compose.onNodeWithText(context.getString(R.string.camera_title)).performScrollTo().performClick()
         compose.onNodeWithText(context.getString(R.string.camera_title)).assertIsSelected()
-        compose.onNodeWithText(context.getString(R.string.how_camera)).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.how_camera_live)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.how_start)).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.reset_tips_button)).performScrollTo().performClick()
+        compose.onNodeWithText(context.getString(R.string.reset_tips_button)).assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.reset_tips_done)).performScrollTo().assertIsDisplayed()
+        compose.runOnIdle { assertEquals(1, resets) }
     }
 }

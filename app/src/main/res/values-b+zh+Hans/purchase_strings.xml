@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">购买选项</string>
-    <string name="purchase_intro">试用不会扣费，也不会开启订阅。请选择如何继续使用 Kanako 阅读。</string>
     <string name="purchase_monthly">月度订阅</string>
     <string name="purchase_yearly">年度订阅</string>
     <string name="purchase_lifetime">终身使用</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">月度和年度订阅会自动续订，直至你在 Google Play 中取消。全额价格和计费周期如上所示，购买前会再次确认。取消续订后，您仍可使用付费功能，直到已付费周期结束。</string>
     <string name="purchase_lifetime_terms">终身方案只需付费一次，即可永久使用 Kanako 的付费阅读功能。此方案不会续订。</string>
     <string name="purchase_restore">恢复购买</string>
-    <string name="purchase_help">帮助</string>
-    <string name="purchase_privacy">隐私政策</string>
     <string name="purchase_close">关闭</string>
-    <string name="purchase_continue">继续阅读</string>
-    <string name="purchase_access_ready">你已可以使用付费功能。</string>
     <string name="purchase_pending">付款正在处理中。付款完成并验证后即可使用。</string>
     <string name="purchase_loading">正在检查 Google Play…</string>
     <string name="purchase_verifying">正在验证你的购买…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">未找到此 Google Play 账户下仍有效的购买记录。</string>
     <string name="purchase_retry">重试</string>
     <string name="purchase_option_unavailable">此 Google Play 账户无法使用</string>
-    <string name="purchase_trial_offer">免费试用所有阅读功能 7 天。无需付款，不会自动订阅。</string>
-    <string name="purchase_start_trial">开始 7 天免费试用</string>
+    <string name="purchase_trial_title">免费试用 Kanako %1$d 天</string>
+    <string name="purchase_trial_offer">免费试用所有阅读功能 %1$d 天。无需付款，不会自动订阅。</string>
+    <string name="purchase_start_trial">开始 %1$d 天免费试用</string>
+    <string name="purchase_see_plans">查看付费方案</string>
+    <string name="purchase_hide_plans">隐藏付费方案</string>
     <string name="purchase_continue_trial">继续免费试用</string>
     <string name="purchase_trial_active">你正在试用，试用将于%1$s结束。</string>
     <string name="purchase_trial_ended">免费试用已结束。请选择一个方案继续阅读。</string>

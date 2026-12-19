@@ -85,7 +85,10 @@ internal fun AccountSettings(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun AccountAccessDialog(onClose: () -> Unit) {
+internal fun AccountAccessDialog(
+    onClose: () -> Unit,
+    preferTrialFirst: Boolean = false
+) {
     val context = LocalContext.current
     val activity = context.cameraActivity()
     val accounts = (context.applicationContext as KanakoApplication).accounts
@@ -110,6 +113,7 @@ internal fun AccountAccessDialog(onClose: () -> Unit) {
                 PurchaseScreen(
                     billing = billing,
                     account = state,
+                    preferTrialFirst = preferTrialFirst,
                     onStartTrial = { scope.launch { accounts.startTrial() } },
                     onContinueTrial = onClose,
                     onPurchase = { plan -> activity?.let { accounts.purchase(it, plan) } },

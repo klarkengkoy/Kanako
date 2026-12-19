@@ -48,7 +48,7 @@ class HomePreferencesTest {
             }
         }
         compose.onNodeWithText(context.getString(R.string.home_setup_action)).performClick()
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.setup_accessibility_disconnected)).assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.setup_accessibility_reconnect)).assertIsDisplayed()
         compose.runOnIdle { connected.value = true }
@@ -64,47 +64,7 @@ class HomePreferencesTest {
         }
         compose.onNodeWithText(context.getString(R.string.home_setup_action)).performClick()
         compose.onNodeWithText(context.getString(R.string.setup_disclosure_needed)).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertIsNotEnabled()
-    }
-
-    @Test fun homeControlsRemainAvailableDuringOptionalTutorialPractice() {
-        var opens = 0
-        compose.setContent {
-            KanakoTheme {
-                HomeScreen({}, {}, { opens++ },
-                    preferences = KanakoPreferences(isOverlayActive = true, hasAcceptedSnapshotDisclosure = true),
-                    overlayGranted = true, accessibilityEnabled = true, accessibilityConnected = true,
-                    animationsEnabled = false, tutorialActive = true)
-            }
-        }
-        compose.onNodeWithText(context.getString(R.string.camera_open)).assertIsEnabled()
-        compose.onNodeWithText(context.getString(R.string.setup_stop)).assertIsEnabled()
-        compose.onNodeWithContentDescription(context.getString(R.string.preferences_title)).assertIsEnabled().performClick()
-        compose.runOnIdle { assertEquals(1, opens) }
-    }
-
-    @Test fun tutorialLaunchButtonsDoNotRepeatCardSelection() {
-        val selected = mutableListOf<com.smyddevstudio.kanako.model.TutorialPath>()
-        val started = mutableListOf<com.smyddevstudio.kanako.model.TutorialPath>()
-        compose.setContent {
-            KanakoTheme {
-                CompositionLocalProvider(com.smyddevstudio.kanako.ui.components.LocalTutorialFocus provides
-                    com.smyddevstudio.kanako.ui.components.TutorialFocus(0, setOf("floating_card", "camera_card"))) {
-                    HomeScreen({}, {}, {},
-                        preferences = KanakoPreferences(hasAcceptedSnapshotDisclosure = true),
-                        overlayGranted = true, accessibilityEnabled = true, accessibilityConnected = true,
-                        supported = true, animationsEnabled = false, tutorialActive = true,
-                        onSelectTutorialReader = { selected.add(it) }, onStartTutorialReader = { started.add(it) })
-                }
-            }
-        }
-        compose.onNodeWithText(context.getString(R.string.camera_open)).performScrollTo().performClick()
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().performClick()
-        compose.runOnIdle {
-            assertEquals(listOf(com.smyddevstudio.kanako.model.TutorialPath.CAMERA,
-                com.smyddevstudio.kanako.model.TutorialPath.FLOATING), started)
-            assertTrue(selected.isEmpty())
-        }
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
     }
 
     @Test fun setupWaitsForRealAccessStateWithoutBlockingCamera() {
@@ -126,7 +86,8 @@ class HomePreferencesTest {
             }
         }
         compose.onNodeWithText(context.getString(R.string.camera_open)).assertIsEnabled()
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.home_camera_ready_badge)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.home_setup_action)).performClick()
         compose.waitForIdle()
         compose.onNodeWithText(context.getString(R.string.setup_open_overlay)).performClick()
@@ -158,16 +119,16 @@ class HomePreferencesTest {
                     onRequestOverlay = { overlayRequests++ })
             }
         }
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
         compose.onNodeWithText(context.getString(R.string.camera_open)).performScrollTo().performClick()
         compose.runOnIdle {
             assertEquals(1, cameraOpens)
             assertEquals(0, starts)
             consent.value = true
         }
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
         compose.runOnIdle { connected.value = true }
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
         compose.runOnIdle { overlay.value = true }
         compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().assertIsEnabled().performClick()
         compose.onNodeWithText(context.getString(R.string.setup_open_overlay)).assertDoesNotExist()
@@ -176,7 +137,7 @@ class HomePreferencesTest {
         compose.runOnIdle { assertEquals(1, starts); assertEquals(1, overlayRequests) }
     }
 
-    @Test fun homeReportsEachPermissionIndependentlyAndWaitsForConnection() {
+    @Test fun homeProgressesThroughPermissionsAndWaitsForConnection() {
         val overlay = mutableStateOf(false)
         val enabled = mutableStateOf(false)
         val consent = mutableStateOf(false)
@@ -194,26 +155,26 @@ class HomePreferencesTest {
             compose.onNode(hasText(context.getString(title)) and hasText(context.getString(status))).assertExists()
         }
         assertStatus(R.string.setup_overlay_title, R.string.setup_required)
-        assertStatus(R.string.setup_accessibility_title, R.string.setup_required)
+        assertStatus(R.string.setup_accessibility_title, R.string.setup_step_next)
         compose.runOnIdle { overlay.value = true; enabled.value = true }
         assertStatus(R.string.setup_overlay_title, R.string.setup_granted)
-        assertStatus(R.string.setup_accessibility_title, R.string.setup_required)
+        assertStatus(R.string.setup_accessibility_title, R.string.setup_disclosure_needed)
         compose.runOnIdle { consent.value = true }
-        assertStatus(R.string.setup_accessibility_title, R.string.setup_allowed_connecting)
+        assertStatus(R.string.setup_accessibility_title, R.string.setup_accessibility_disconnected)
         compose.onNodeWithText(context.getString(R.string.setup_ready)).assertDoesNotExist()
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
         compose.runOnIdle { connected.value = true }
         compose.onNodeWithText(context.getString(R.string.setup_ready)).performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().assertIsEnabled()
         compose.onNodeWithText(context.getString(R.string.home_manage_access)).performScrollTo().performClick()
         assertStatus(R.string.setup_overlay_title, R.string.setup_granted)
-        assertStatus(R.string.setup_accessibility_title, R.string.setup_granted)
+        assertStatus(R.string.setup_accessibility_title, R.string.setup_ready)
         compose.runOnIdle { overlay.value = false }
         assertStatus(R.string.setup_overlay_title, R.string.setup_required)
         assertStatus(R.string.setup_accessibility_title, R.string.setup_granted)
-        compose.onNodeWithText(context.getString(R.string.setup_enable)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText(context.getString(R.string.setup_enable)).assertDoesNotExist()
         compose.runOnIdle { enabled.value = false }
-        assertStatus(R.string.setup_accessibility_title, R.string.setup_required)
+        assertStatus(R.string.setup_accessibility_title, R.string.setup_step_next)
     }
 
     @Test fun activeReaderCanAlwaysBeStoppedAfterAccessIsLost() {
@@ -435,7 +396,7 @@ class HomePreferencesTest {
         compose.onNodeWithText("かなこ").assertIsDisplayed()
         compose.onNodeWithText("Kanako").assertDoesNotExist()
         compose.onNodeWithText(localized.getString(R.string.camera_open)).performScrollTo().assertIsDisplayed()
-        assertTrue(localized.getString(R.string.snapshot_disclosure_body).contains("保存・アップロードはしません"))
+        assertTrue(localized.getString(R.string.snapshot_disclosure_point_device_body).contains("保存・アップロード"))
         assertTrue(localized.getString(R.string.camera_state_permission_body).contains("メモリ"))
     }
 
@@ -453,39 +414,5 @@ class HomePreferencesTest {
             .performScrollToNode(hasText(localized.getString(R.string.script_romaji)))
         compose.onNodeWithText("ローマ字").assertIsDisplayed()
         compose.onNodeWithText(localized.getString(R.string.preferences_preview)).assertIsDisplayed()
-    }
-
-    @Test fun tutorialSettingsGearKeepsItsOwnTargetBesideTheDisabledLanguagePicker() {
-        var opens = 0
-        val focus = com.smyddevstudio.kanako.ui.components.TutorialFocus(5, setOf("preferences"))
-        compose.setContent {
-            KanakoTheme {
-                CompositionLocalProvider(com.smyddevstudio.kanako.ui.components.LocalTutorialFocus provides focus) {
-                    com.smyddevstudio.kanako.ui.screens.TutorialLayout(
-                        5, com.smyddevstudio.kanako.model.TutorialPath.FLOATING, {}, {},
-                        modifier = Modifier.requiredSize(320.dp, 600.dp)
-                    ) { modifier ->
-                        HomeScreen({}, {}, { opens++ }, modifier = modifier,
-                            preferences = KanakoPreferences(), animationsEnabled = false, tutorialActive = true)
-                    }
-                }
-            }
-        }
-        val settings = compose.onNodeWithContentDescription(context.getString(R.string.preferences_title))
-            .assertIsDisplayed().assertIsEnabled()
-        val language = compose.onNode(SemanticsMatcher.expectValue(
-            androidx.compose.ui.semantics.SemanticsProperties.StateDescription,
-            context.getString(R.string.language_menu_collapsed)
-        )).assertIsDisplayed().assertIsNotEnabled()
-        val gearBounds = settings.fetchSemanticsNode().boundsInRoot
-        val languageBounds = language.fetchSemanticsNode().boundsInRoot
-        assertTrue(gearBounds.right <= languageBounds.left)
-        compose.runOnIdle {
-            val target = focus.bounds.getValue("preferences")
-            assertEquals(gearBounds.width, target.width, 1f)
-            assertEquals(gearBounds.height, target.height, 1f)
-        }
-        settings.performClick()
-        compose.runOnIdle { assertEquals(1, opens) }
     }
 }

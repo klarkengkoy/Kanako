@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">Tùy chọn mua</string>
-    <string name="purchase_intro">Dùng thử không tính phí và không mở gói đăng ký. Hãy chọn cách bạn muốn tiếp tục đọc cùng Kanako.</string>
     <string name="purchase_monthly">Hằng tháng</string>
     <string name="purchase_yearly">Hằng năm</string>
     <string name="purchase_lifetime">Trọn đời</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">Gói tháng và gói năm tự động gia hạn cho đến khi bị hủy trong Google Play. Toàn bộ giá và kỳ thanh toán được hiển thị ở trên và xác nhận trước khi mua. Nếu hủy gia hạn, bạn vẫn có thể sử dụng các tính năng trả phí cho đến hết kỳ đã thanh toán.</string>
     <string name="purchase_lifetime_terms">Gói trọn đời chỉ mua một lần để sử dụng vĩnh viễn tính năng đọc trả phí của Kanako. Gói này không gia hạn.</string>
     <string name="purchase_restore">Khôi phục giao dịch mua</string>
-    <string name="purchase_help">Trợ giúp</string>
-    <string name="purchase_privacy">Chính sách quyền riêng tư</string>
     <string name="purchase_close">Đóng</string>
-    <string name="purchase_continue">Tiếp tục đọc</string>
-    <string name="purchase_access_ready">Bạn có thể dùng các tính năng trả phí.</string>
     <string name="purchase_pending">Khoản thanh toán đang chờ xử lý. Bạn có thể truy cập sau khi khoản thanh toán hoàn tất và được xác minh.</string>
     <string name="purchase_loading">Đang kiểm tra Google Play…</string>
     <string name="purchase_verifying">Đang xác minh giao dịch mua…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">Không tìm thấy giao dịch mua còn hiệu lực cho tài khoản Google Play này.</string>
     <string name="purchase_retry">Thử lại</string>
     <string name="purchase_option_unavailable">Không có sẵn cho tài khoản Google Play này</string>
-    <string name="purchase_trial_offer">Thử mọi tính năng đọc trong 7 ngày. Không cần thanh toán. Không tự động đăng ký.</string>
-    <string name="purchase_start_trial">Bắt đầu dùng thử miễn phí 7 ngày</string>
+    <string name="purchase_trial_title">Dùng thử Kanako miễn phí %1$d ngày</string>
+    <string name="purchase_trial_offer">Thử mọi tính năng đọc trong %1$d ngày. Không cần thanh toán. Không tự động đăng ký.</string>
+    <string name="purchase_start_trial">Bắt đầu dùng thử miễn phí %1$d ngày</string>
+    <string name="purchase_see_plans">Xem các gói trả phí</string>
+    <string name="purchase_hide_plans">Ẩn các gói trả phí</string>
     <string name="purchase_continue_trial">Tiếp tục dùng thử miễn phí</string>
     <string name="purchase_trial_active">Bạn đang trong thời gian dùng thử miễn phí. Đợt dùng thử kết thúc vào %1$s.</string>
     <string name="purchase_trial_ended">Thời gian dùng thử miễn phí đã hết. Chọn một gói để tiếp tục đọc.</string>

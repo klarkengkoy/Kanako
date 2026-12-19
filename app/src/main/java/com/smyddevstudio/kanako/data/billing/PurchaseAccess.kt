@@ -92,7 +92,8 @@ internal fun combinedPaidAccess(access: List<PaidAccess>, nowMillis: Long): Paid
         .maxByOrNull { it.expiresAtMillis } ?: PaidAccess.None
 }
 
-internal const val TRIAL_DURATION_MILLIS = 7L * 24 * 60 * 60 * 1_000
+internal const val TRIAL_OFFER_DAYS = 7
+internal const val TRIAL_DURATION_MILLIS = TRIAL_OFFER_DAYS * 24L * 60 * 60 * 1_000
 
 internal fun remainingTrialMillis(startedAtMillis: Long?, nowMillis: Long): Long {
     if (startedAtMillis == null || startedAtMillis <= 0 || nowMillis < startedAtMillis) return 0

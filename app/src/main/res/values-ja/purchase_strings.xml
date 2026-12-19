@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="purchase_title">購入プラン</string>
-    <string name="purchase_intro">無料体験で料金が請求されたり、定期購入が始まったりすることはありません。かなこを引き続き使うプランをお選びください。</string>
     <string name="purchase_monthly">月額</string>
     <string name="purchase_yearly">年額</string>
     <string name="purchase_lifetime">買い切り</string>
@@ -13,11 +12,7 @@
     <string name="purchase_subscriptions_terms">月額・年額プランは、Google Playで解約するまで自動更新されます。お支払い総額と請求期間は上記に表示され、購入前にも確認できます。自動更新を解約しても、お支払い済みの期間が終了するまではご利用いただけます。</string>
     <string name="purchase_lifetime_terms">買い切りは、一度のお支払いでかなこの有料読み取り機能を継続して利用できるプランです。自動更新はありません。</string>
     <string name="purchase_restore">購入を復元</string>
-    <string name="purchase_help">ヘルプ</string>
-    <string name="purchase_privacy">プライバシーポリシー</string>
     <string name="purchase_close">閉じる</string>
-    <string name="purchase_continue">読み取りを続ける</string>
-    <string name="purchase_access_ready">有料機能をご利用いただけます。</string>
     <string name="purchase_pending">お支払いは保留中です。完了と確認後に有料機能をご利用いただけます。</string>
     <string name="purchase_loading">Google Playを確認中…</string>
     <string name="purchase_verifying">購入を確認しています…</string>
@@ -29,8 +24,11 @@
     <string name="purchase_none_found">このGoogle Playアカウントに有効な購入は見つかりませんでした。</string>
     <string name="purchase_retry">再試行</string>
     <string name="purchase_option_unavailable">このGoogle Playアカウントでは利用できません</string>
-    <string name="purchase_trial_offer">すべての読み取り機能を7日間お試しいただけます。お支払いは不要で、定期購入は自動で始まりません。</string>
-    <string name="purchase_start_trial">7日間の無料体験を開始</string>
+    <string name="purchase_trial_title">かなこを%1$d日間無料でお試し</string>
+    <string name="purchase_trial_offer">すべての読み取り機能を%1$d日間お試しいただけます。お支払いは不要で、定期購入は自動で始まりません。</string>
+    <string name="purchase_start_trial">%1$d日間の無料体験を開始</string>
+    <string name="purchase_see_plans">有料プランを見る</string>
+    <string name="purchase_hide_plans">有料プランを隠す</string>
     <string name="purchase_continue_trial">無料体験を続ける</string>
     <string name="purchase_trial_active">現在、無料体験中です。終了日時：%1$s</string>
     <string name="purchase_trial_ended">無料体験が終了しました。引き続き使うプランをお選びください。</string>
