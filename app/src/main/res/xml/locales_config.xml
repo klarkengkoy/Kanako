@@ -5,7 +5,6 @@
     <locale android:name="fr" />
     <locale android:name="it" />
     <locale android:name="ne" />
-    <locale android:name="fil" />
     <locale android:name="zh-Hans" />
     <locale android:name="zh-Hant" />
     <locale android:name="id" />

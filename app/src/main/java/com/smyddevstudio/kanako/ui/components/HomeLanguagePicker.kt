@@ -58,7 +58,6 @@ private enum class InterfaceLanguage(
     FRENCH("fr", "Français"),
     ITALIAN("it", "Italiano"),
     NEPALI("ne", "नेपाली"),
-    FILIPINO("fil", "Filipino"),
     CHINESE_SIMPLIFIED("zh-Hans", "简体中文"),
     CHINESE_TRADITIONAL("zh-Hant", "繁體中文"),
     INDONESIAN("id", "Bahasa Indonesia"),
@@ -72,7 +71,6 @@ private enum class InterfaceLanguage(
         fun fromTag(tag: String): InterfaceLanguage? {
             val locale = Locale.forLanguageTag(tag)
             val languageTag = when (locale.language) {
-                "tl" -> "fil"
                 "in" -> "id"
                 "zh" -> {
                     val script = ULocale.addLikelySubtags(ULocale.forLocale(locale)).script

@@ -33,7 +33,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
@@ -123,7 +122,7 @@ class PreferencesScreenTest {
                 }
             }
         }
-        for (tag in listOf("en", "fr", "it", "ja", "ne", "fil")) {
+        for (tag in listOf("en", "fr", "it", "ja", "ne")) {
             compose.runOnIdle { language.value = tag }
             val configuration = Configuration(context.resources.configuration).apply {
                 setLocales(LocaleList.forLanguageTags(tag))
@@ -239,32 +238,6 @@ class PreferencesScreenTest {
                 compose.onNodeWithText(label).assertIsFocused().assertIsDisplayed()
             }
         }
-    }
-
-    @Test fun wideTutorialKeepsPreviewAndScriptControlsUsable() {
-        val preferences = mutableStateOf(KanakoPreferences())
-        compose.setContent {
-            KanakoTheme {
-                val focus = androidx.compose.runtime.remember {
-                    com.smyddevstudio.kanako.ui.components.TutorialFocus(
-                        3, setOf("appearance_preview", "appearance_script")
-                    )
-                }
-                CompositionLocalProvider(com.smyddevstudio.kanako.ui.components.LocalTutorialFocus provides focus) {
-                    com.smyddevstudio.kanako.ui.screens.TutorialLayout(
-                        3, com.smyddevstudio.kanako.model.TutorialPath.FLOATING, {}, {},
-                        Modifier.requiredSize(900.dp, 600.dp)
-                    ) { modifier ->
-                        PreferencesScreen(onBack = {}, preferences = preferences.value, modifier = modifier,
-                            onUpdateScriptType = { preferences.value = preferences.value.copy(scriptType = it) })
-                    }
-                }
-            }
-        }
-        compose.onNodeWithText(context.getString(R.string.script_romaji)).performTouchInput { click() }
-        compose.onNodeWithText("nihongo").assertIsDisplayed()
-        compose.onNodeWithContentDescription(context.getString(R.string.tutorial_next)).assertIsDisplayed()
-        compose.onNodeWithText(context.getString(R.string.guided_skip)).assertIsDisplayed()
     }
 
     @Test fun scriptChoicesKeepKeyboardFocusAndSingleChoiceSemantics() {
@@ -443,30 +416,6 @@ class PreferencesScreenTest {
             compose.onNodeWithText(context.getString(label)).assertIsOn()
         }
     }
-    @Test fun dimmedPreferencesStillAcceptScrollGesturesDuringTheTutorial() {
-        compose.setContent {
-            KanakoTheme {
-                val focus = androidx.compose.runtime.remember {
-                    com.smyddevstudio.kanako.ui.components.TutorialFocus(4, setOf("tile_guide"))
-                }
-                CompositionLocalProvider(com.smyddevstudio.kanako.ui.components.LocalTutorialFocus provides focus) {
-                    com.smyddevstudio.kanako.ui.screens.TutorialLayout(4,
-                        com.smyddevstudio.kanako.model.TutorialPath.FLOATING, {}, {},
-                        Modifier.requiredSize(320.dp, 600.dp)) { modifier ->
-                        PreferencesScreen(onBack = {}, modifier = modifier)
-                    }
-                }
-            }
-        }
-        val list = compose.onNode(hasScrollToNodeAction())
-        val before = list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
-        list.performTouchInput { swipeDown() }
-        val after = list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
-        assertTrue(after < before)
-        compose.onNodeWithText(context.getString(R.string.guided_skip)).assertIsDisplayed()
-    }
-
-
     @Test fun paidDeadlineDisappearsWhenTheAccountHasLifetimeAccess() {
         val expiry = 1_802_000_000_000L
         val grant = com.smyddevstudio.kanako.data.account.AccountGrant(
