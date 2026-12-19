@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kanako Privacy Policy and Account Deletion</title>
+  <meta name="description" content="How Kanako handles data and how to request deletion of your Kanako account." />
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { margin: 0; line-height: 1.65; }
+    main { max-width: 46rem; margin: auto; padding: 2rem clamp(1rem, 4vw, 3rem) 3rem; }
+    h1, h2 { line-height: 1.2; }
+    h2 { margin-top: 2rem; }
+    a { text-underline-offset: .15em; overflow-wrap: anywhere; }
+    nav { border-block: 1px solid; padding-block: .65rem; }
+    :target { scroll-margin-top: 1rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Kanako Privacy Policy</h1>
+      <p>Samoyed Dev Studio · <a href="mailto:smyddevstudio@gmail.com">smyddevstudio@gmail.com</a></p>
+      <p>Kanako helps you read Japanese by recognizing text and adding reading guides. This page explains how we handle information and how you can delete your Kanako account.</p>
+    </header>
+    <nav aria-label="Account deletion">
+      <a href="#account-deletion">Request deletion of your Kanako account</a>
+    </nav>
+
+    <section aria-labelledby="images">
+      <h2 id="images">Screenshots, camera images and photos</h2>
+      <p>Kanako processes screenshots, camera images and photos you select on your device. It does not send those images or the recognized text to us or to an online reading service. Screen captures stay in temporary memory and are discarded after use. Kanako does not automatically save camera captures.</p>
+      <p>A cloud photo provider may download a photo you select under its own privacy policy. If you choose to share an existing local image, Android passes it to the app or recipient you select. Existing local images may remain on your device after uninstalling Kanako.</p>
+    </section>
+
+    <section aria-labelledby="permissions">
+      <h2 id="permissions">Screen reading and permissions</h2>
+      <p>On Android 11 and later, the floating reader uses Android’s Accessibility Service to take a screenshot after you give consent and turn on access in Android Settings. It uses app and window information, scroll or screen changes, and indicators of keyboard or password input on your device to keep readings in place and avoid sensitive screens. It does not collect what you type through accessibility controls.</p>
+      <p>Kanako blocks screen capture while the screen is locked or when it detects a keyboard or password input. It cannot identify every private detail that might appear in a screenshot. Automatic reading after screen changes is off by default and requires separate consent. You can stop the reader from its controls, Home or its notification, and revoke access in Android Settings.</p>
+      <p>Camera permission lets you read through the camera. You can choose a photo without granting camera permission. Notification permission lets Kanako show its reader notification where Android requires it.</p>
+    </section>
+
+    <section aria-labelledby="account">
+      <h2 id="account">Google sign-in, trials and purchases</h2>
+      <p>Kanako uses Android Credential Manager and Firebase Authentication for Google sign-in. Google and Firebase process account identifiers, email addresses, sign-in credentials and technical information, such as IP addresses and app or platform details. Google may supply basic profile information. Kanako uses account information to identify you and show who is signed in. Kanako does not ask for your Google password.</p>
+      <p>When account-based reading access is available, Kanako’s server uses your account identifier, trial dates and access status to manage the seven-day trial across devices or reinstalls. The trial starts when you choose to start it. It does not start a subscription or charge you automatically.</p>
+      <p>Google Play handles checkout and payment details for Monthly, Yearly and Lifetime access. To verify, grant and restore access, Kanako’s server processes purchase tokens, product and plan identifiers, ownership, purchase status, acknowledgement status and applicable expiry or revocation information. A coded identifier derived from your Google sign-in helps link a Play purchase to your Kanako account. Kanako’s server does not receive your full card number or card security code from Google Play.</p>
+      <p>Approved reviewers may use a dedicated sign-in in supported builds. This access does not start a trial or make a purchase.</p>
+    </section>
+
+    <section aria-labelledby="diagnostics">
+      <h2 id="diagnostics">Recognition software and service providers</h2>
+      <p>Google ML Kit recognizes text on your device. It also sends technical information to Google for diagnostics and usage analysis, such as app and device details, device or installation identifiers, performance measurements, model downloads and errors. This information is separate from your images and recognized text.</p>
+      <p>Google provides authentication, cloud account-service infrastructure and Play billing. Google may process information outside your country. Cloudflare hosts this webpage and processes the network requests needed to serve it. This page contains no analytics scripts. When you contact us, we receive your email address and whatever you include in your message so we can respond or handle your request.</p>
+      <p>See <a href="https://developers.google.com/ml-kit/android-data-disclosure">Google ML Kit’s data disclosures</a>, <a href="https://firebase.google.com/docs/android/play-data-disclosure#authentication">Firebase’s Android data disclosures</a>, <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a> and <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare’s Privacy Policy</a>.</p>
+    </section>
+
+    <section aria-labelledby="retention">
+      <h2 id="retention">Storage and retention</h2>
+      <p>Reading preferences, permission choices and tutorial progress are stored on your device. Android may back up or transfer eligible app data under your system settings. Kanako keeps an encrypted local record of recently confirmed reading access and excludes that record from Android backup. The server remains responsible for verifying access.</p>
+      <p>Kanako keeps account, trial and purchase verification information to operate your account and check reading access. Account deletion removes the Kanako sign-in record and associated trial and purchase verification records, subject to the limited retention below. Google manages its own sign-in and payment records.</p>
+      <ul>
+        <li>During deletion, a temporary job record allows the service to finish interrupted requests. After completion, a coded record and timestamps remain for 24 hours before they become eligible for cleanup.</li>
+        <li>If you started a trial, Kanako can retain a coded account identifier, the original trial dates and an expiry date for 12 calendar months from the accepted deletion request. This prevents restarting a trial by deleting and recreating the account. The record stops affecting eligibility when it expires and then becomes eligible for cleanup. Service outages can delay cleanup.</li>
+        <li>Support correspondence and service logs are used for support, security and troubleshooting. Google retains certain required cloud audit logs under its own retention rules.</li>
+      </ul>
+    </section>
+
+    <section id="account-deletion" aria-labelledby="deletion-title">
+      <h2 id="deletion-title">Delete your Kanako account</h2>
+      <p>You can request deletion even if you’ve already uninstalled Kanako.</p>
+      <p><strong>By email.</strong> <a href="mailto:smyddevstudio@gmail.com?subject=Delete%20my%20Kanako%20account">Request account deletion by email</a> or email <a href="mailto:smyddevstudio@gmail.com">smyddevstudio@gmail.com</a> with the subject “Delete my Kanako account.” If possible, write from the address you used to sign in. We’ll verify that the account belongs to you. Please keep passwords, one-time codes and card details out of your message. We normally complete email requests within 7–14 days and no later than 14 days from receipt.</p>
+      <p><strong>In the app.</strong> Open <strong>Settings → Kanako Account → Delete account</strong>. Confirm deletion and verify your Google sign-in when prompted.</p>
+      <p>This deletes your Kanako account. Your Google account, local images and Google-managed payment records are handled separately. The limited records described under <a href="#retention">Storage and retention</a> may remain for their stated purposes.</p>
+      <p>Deleting your account or uninstalling Kanako does not cancel a Google Play subscription. To stop renewals, open <strong>Google Play → Payments &amp; subscriptions → Subscriptions → Kanako</strong> and choose <strong>Cancel subscription</strong>. Lifetime does not renew. You can request account deletion while a subscription is active.</p>
+    </section>
+
+    <section aria-labelledby="contact">
+      <h2 id="contact">Questions and privacy requests</h2>
+      <p>Contact Samoyed Dev Studio at <a href="mailto:smyddevstudio@gmail.com">smyddevstudio@gmail.com</a> to ask about your information, request a correction or ask for deletion.</p>
+    </section>
+  </main>
+</body>
+</html>

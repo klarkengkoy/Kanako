@@ -133,8 +133,8 @@ account, invoker, or Firebase Admin initializeApp project ID.
 
 ## Next Play bundle
 
-Version codes 1 and 2 were uploaded. The default is now 3; confirm in Play's App
-Bundle Explorer that 3 is unused before signing/uploading. Override with
+Play version codes 1 through 6 are already used. The default is now 7; confirm in Play's App
+Bundle Explorer that 7 is unused before signing/uploading. Override with
 -PkanakoVersionCode=<another-unused-integer> if needed. No local check can establish
 global Play version-code availability.
 
@@ -143,7 +143,7 @@ your private user Gradle properties or as a -P argument. Include the function pa
 if the deployed URL has one; do not append /session. Keep kanakoGoogleWebClientId
 and app/google-services.json for the existing Firebase Android registration.
 
-    .\gradlew.bat :app:validatePlayConfiguration :app:bundleReview -PkanakoAccountServerUrl=<deployed-https-base-url> -PkanakoVersionCode=3
+    .\gradlew.bat :app:validatePlayConfiguration :app:bundleReview -PkanakoAccountServerUrl=<deployed-https-base-url> -PkanakoVersionCode=7
 
 Review output: app/build/outputs/bundle/review/app-review.aab.
 Review is non-debuggable, uses com.smyddevstudio.kanako, inherits release optimization
