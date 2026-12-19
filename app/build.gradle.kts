@@ -26,10 +26,10 @@ fun quotedAccountSetting(name: String, fallback: String = ""): String {
     return "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 }
 
-// Versions 1 and 2 were uploaded. Override only with another unused Play version.
-val nextVersionCode = accountSetting("kanakoVersionCode", "3").toIntOrNull()
-require(nextVersionCode != null && nextVersionCode in 3..2_100_000_000) {
-    "kanakoVersionCode must be an unused integer from 3 through 2100000000; versions 1 and 2 were already uploaded."
+// Play version codes 1 through 6 are already used. Override only with an unused code.
+val nextVersionCode = accountSetting("kanakoVersionCode", "7").toIntOrNull()
+require(nextVersionCode != null && nextVersionCode in 7..2_100_000_000) {
+    "kanakoVersionCode must be an unused integer from 7 through 2100000000; versions 1 through 6 are already used."
 }
 
 abstract class ValidatePlayConfiguration : DefaultTask() {
@@ -191,7 +191,7 @@ android {
         buildConfigField("String", "LIFETIME_PURCHASE_OPTION_ID", quotedAccountSetting("kanakoLifetimeOptionId", "buy"))
         targetSdk = 37
         versionCode = nextVersionCode
-        versionName = "1.0"
+        versionName = "1.0.7"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -275,7 +275,6 @@ dependencies {
     implementation(libs.sudachi)
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)
-    implementation(libs.accompanist.permissions)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.camera.camera2)
@@ -283,9 +282,6 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.camera.mlkit.vision)
-    implementation(libs.androidx.compose.adaptive)
-    implementation(libs.androidx.compose.adaptive.layout)
-    implementation(libs.androidx.compose.adaptive.navigation3)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.compose.material3)
@@ -298,17 +294,13 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
-    implementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.room.runtime)
     implementation(libs.coil.compose)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.core)
     implementation(libs.okhttp)
-    implementation(libs.play.services.location)
     implementation(libs.mlkit.text.recognition.japanese)
     testImplementation(libs.androidx.core)
     testImplementation(libs.junit)
