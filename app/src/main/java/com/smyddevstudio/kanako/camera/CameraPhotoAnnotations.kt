@@ -110,26 +110,42 @@ internal fun layoutCameraPhotoReadings(
             size.content.padding, size.gap, item.vertical && !callout, item.reading,
             ReadingTarget(item.key, item.highlight, bounds))
     }
-    val selectedIndex = readings.indexOfFirst { it.key == selected }
-    if (selectedIndex >= 0) {
-        val item = readings[selectedIndex]
-        val anchor = item.anchor.intersection(selectionClip) ?: return CameraAnnotationLayout(emptyList())
-        val sourceSize = if (item.vertical) item.anchor.right - item.anchor.left else item.anchor.bottom - item.anchor.top
-        val natural = preferredReadingFontPixels(minimumFontPixels, sourceSize.toFloat(), sizeScale)
-        var size = measure(selectedIndex, natural, callout = true)
-            ?: measure(selectedIndex, minimumFontPixels, callout = true) ?: return CameraAnnotationLayout(emptyList())
-        if (size.height > selectionClip.bottom - selectionClip.top) {
-            size = measure(selectedIndex, minimumFontPixels, callout = true) ?: return CameraAnnotationLayout(emptyList())
-        }
-        val bounds = placeCameraPhotoCallout(anchor, selectionClip, size.width, size.height, size.gap, item.vertical)
-            ?: return CameraAnnotationLayout(emptyList())
-        return CameraAnnotationLayout(listOf(ruby(selectedIndex, bounds, size, callout = true)))
-    }
-    val placements = placeCameraPhotoReadings(
+    val basePlacements = placeCameraPhotoReadings(
         readings.map { PhotoRubyRequest(it.anchor, it.vertical) }, clip, sourceText, minimumFontPixels,
         measure = { index, font -> measure(index, font) }, checkCancellation = checkCancellation, sizeScale = sizeScale
     )
-    return CameraAnnotationLayout(placements.mapIndexedNotNull { index, placement ->
+    val selectedIndex = readings.indexOfFirst { it.key == selected }
+    if (selectedIndex >= 0) {
+        val item = readings[selectedIndex]
+        val anchor = item.anchor.intersection(selectionClip)
+        if (anchor != null) {
+            val sourceSize = if (item.vertical) item.anchor.right - item.anchor.left else item.anchor.bottom - item.anchor.top
+            val natural = preferredReadingFontPixels(minimumFontPixels, sourceSize.toFloat(), sizeScale)
+            var size = measure(selectedIndex, natural, callout = true)
+                ?: measure(selectedIndex, minimumFontPixels, callout = true)
+            if (size != null && size.height > selectionClip.bottom - selectionClip.top) {
+                size = measure(selectedIndex, minimumFontPixels, callout = true)
+            }
+            val selectedBounds = size?.let {
+                placeCameraPhotoCallout(anchor, selectionClip, it.width, it.height, it.gap, item.vertical)
+            }
+            if (size != null && selectedBounds != null) {
+                val labels = buildList {
+                    add(ruby(selectedIndex, selectedBounds, size, callout = true))
+                    basePlacements.forEachIndexed { index, placement ->
+                        if (index != selectedIndex && placement != null &&
+                            placement.bounds.intersection(selectedBounds) == null
+                        ) {
+                            add(ruby(index, placement.bounds, placement.measurement))
+                        }
+                    }
+                }
+                return CameraAnnotationLayout(labels)
+            }
+        }
+        return CameraAnnotationLayout(emptyList())
+    }
+    return CameraAnnotationLayout(basePlacements.mapIndexedNotNull { index, placement ->
         placement?.let { ruby(index, it.bounds, it.measurement) }
     })
 }
@@ -138,31 +154,7 @@ internal fun drawCameraPhotoHighlights(
     canvas: Canvas, readings: List<CameraPhotoReading>, selected: String?, strokeWidth: Float
 ) {
     if (!strokeWidth.isFinite() || strokeWidth <= 0f) return
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeJoin = Paint.Join.ROUND }
     readings.forEach { item ->
-        if (item.outlines.isEmpty()) {
-            drawReadingHighlight(canvas, item.highlight, item.key == selected, strokeWidth)
-        } else canvas.withClip(item.highlight.left, item.highlight.top, item.highlight.right, item.highlight.bottom) {
-            item.outlines.forEach { polygon ->
-                val path = Path().apply {
-                    moveTo(polygon.points.first().x, polygon.points.first().y)
-                    polygon.points.drop(1).forEach { lineTo(it.x, it.y) }
-                    close()
-                }
-                canvas.withSave {
-                    clipPath(path)
-                    paint.style = Paint.Style.FILL
-                    paint.color = Color.argb(if (item.key == selected) 48 else 20, 255, 255, 255)
-                    drawPath(path, paint)
-                    paint.style = Paint.Style.STROKE
-                    paint.strokeWidth = strokeWidth * if (item.key == selected) 4f else 3f
-                    paint.color = Color.argb(230, 20, 20, 20)
-                    drawPath(path, paint)
-                    paint.strokeWidth = strokeWidth * if (item.key == selected) 2f else 1f
-                    paint.color = Color.WHITE
-                    drawPath(path, paint)
-                }
-            }
-        }
+        drawReadingHighlight(canvas, item.anchor, item.key == selected, strokeWidth, item.vertical)
     }
 }

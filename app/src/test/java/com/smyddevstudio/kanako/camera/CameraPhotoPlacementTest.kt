@@ -33,7 +33,8 @@ class CameraPhotoPlacementTest {
         )
         fun layout(minimum: Float) = placeCameraPhotoReadings(requests, clip, requests.map { it.anchor }, minimum,
             measure = { _, font -> measured(font, 4f) })
-        assertTrue(layout(20f).all { it == null })
+        val crowded = layout(20f)
+        assertEquals(1, crowded.count { it != null })
         val zoomed = layout(10f).map { requireNotNull(it) }
         assertEquals(2, zoomed.size)
         assertTrue(zoomed.all { it.fontPixels >= 10f })

@@ -87,8 +87,13 @@ class CameraPreviewBindingTest {
             initialZoom = activeInfo.zoomState.value!!.zoomRatio
         }
         compose.onRoot().performTouchInput {
-            pinch(center - Offset(40f, 0f), center + Offset(40f, 0f),
-                center - Offset(120f, 0f), center + Offset(120f, 0f), 400)
+            pinch(
+                start0 = center - Offset(40f, 0f),
+                end0 = center - Offset(120f, 0f),
+                start1 = center + Offset(40f, 0f),
+                end1 = center + Offset(120f, 0f),
+                durationMillis = 400
+            )
         }
         compose.waitUntil(timeoutMillis = 10_000) {
             var zoomed = false

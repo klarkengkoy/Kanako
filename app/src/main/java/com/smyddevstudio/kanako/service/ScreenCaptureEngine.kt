@@ -23,6 +23,7 @@ internal class ScreenCaptureEngine : AutoCloseable {
         JapaneseTextRecognizerOptions.Builder().build()
     )
     private val worker = Executors.newSingleThreadExecutor()
+    private val readingContext = ReadingContext()
     private var busy = false
     private var closed = false
 
@@ -53,8 +54,16 @@ internal class ScreenCaptureEngine : AutoCloseable {
             try {
                 recognizer.process(InputImage.fromBitmap(frame.bitmap, 0))
                     .continueWith(worker) { task ->
-                        screenReadingLines(task.getResult(Exception::class.java),
-                            frame.left, frame.top, frame.windowId, frame.viewport)
+                        screenReadingLines(
+                            task.getResult(Exception::class.java),
+                            frame.left,
+                            frame.top,
+                            frame.windowId,
+                            frame.viewport,
+                            readingContext,
+                            sourceWidth = frame.bitmap.width,
+                            sourceHeight = frame.bitmap.height
+                        )
                     }
                     .addOnSuccessListener { lines ->
                         if (!closed) onResult(Result.success(lines))
@@ -99,15 +108,39 @@ internal class ScreenCaptureEngine : AutoCloseable {
 }
 
 internal fun screenReadingLines(
-    text: Text, left: Int, top: Int, windowId: Int, viewport: ReadingBounds
+    text: Text,
+    left: Int,
+    top: Int,
+    windowId: Int,
+    viewport: ReadingBounds,
+    readingContext: ReadingContext = ReadingContext(),
+    sourceWidth: Int = 0,
+    sourceHeight: Int = 0
 ): List<RecognizedTextLine> {
+    val viewportWidth = viewport.right - viewport.left
+    val viewportHeight = viewport.bottom - viewport.top
+    val scaleX = if (sourceWidth > 0 && viewportWidth > 0 && sourceWidth != viewportWidth) {
+        viewportWidth.toFloat() / sourceWidth
+    } else 1f
+    val scaleY = if (sourceHeight > 0 && viewportHeight > 0 && sourceHeight != viewportHeight) {
+        viewportHeight.toFloat() / sourceHeight
+    } else 1f
     val blocks = text.textBlocks.map { block ->
         block.lines.mapNotNull { line ->
             val box = line.boundingBox
             if (line.text.isBlank() || box == null || box.isEmpty) null else {
-                fun bounds(rect: Rect) = ReadingBounds(rect.left + left, rect.top + top,
-                    rect.right + left, rect.bottom + top)
-                RecognizedTextLine(line.text, Rect(box).apply { offset(left, top) }, windowId, viewport,
+                fun bounds(rect: Rect) = ReadingBounds(
+                    (rect.left * scaleX).toInt() + left,
+                    (rect.top * scaleY).toInt() + top,
+                    (rect.right * scaleX).toInt() + left,
+                    (rect.bottom * scaleY).toInt() + top
+                )
+                val lineBounds = bounds(box)
+                RecognizedTextLine(
+                    line.text,
+                    Rect(lineBounds.left, lineBounds.top, lineBounds.right, lineBounds.bottom),
+                    windowId,
+                    viewport,
                     buildList {
                         var cursor = 0
                         line.elements.forEach { element ->
@@ -135,7 +168,7 @@ internal fun screenReadingLines(
             }
         }
     }
-    val readings = ReadingContext().tokenize(blocks, { it.text }, {
+    val readings = readingContext.tokenize(blocks, { it.text }, {
         ReadingBounds(it.bounds.left, it.bounds.top, it.bounds.right, it.bounds.bottom)
     })
     return blocks.flatten().mapIndexed { index, line -> line.copy(segments = readings[index]) }

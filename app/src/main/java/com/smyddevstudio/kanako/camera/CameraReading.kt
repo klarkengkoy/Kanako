@@ -25,14 +25,22 @@ internal data class CameraTextSpan(
 )
 
 internal fun cameraReadingLines(
-    text: Text, readingContext: ReadingContext = ReadingContext()
+    text: Text,
+    readingContext: ReadingContext = ReadingContext(),
+    offsetX: Float = 0f,
+    offsetY: Float = 0f
 ): List<CameraReadingLine> {
     val blocks = text.textBlocks.map { block ->
         block.lines.mapNotNull { line ->
             val bounds = line.boundingBox
             if (line.text.isBlank() || bounds == null || bounds.isEmpty) null else CameraReadingLine(
                 line.text,
-                CameraRect(bounds.left.toFloat(), bounds.top.toFloat(), bounds.right.toFloat(), bounds.bottom.toFloat()),
+                CameraRect(
+                    bounds.left + offsetX,
+                    bounds.top + offsetY,
+                    bounds.right + offsetX,
+                    bounds.bottom + offsetY
+                ),
                 emptyList(),
                 buildList {
                     var cursor = 0
@@ -47,18 +55,36 @@ internal fun cameraReadingLines(
                             if (symbolStart < 0 || symbolStart + symbol.text.length > cursor || box == null || box.isEmpty) null
                             else {
                                 symbolCursor = symbolStart + symbol.text.length
-                                CameraTextSpan(symbolStart, symbolCursor, CameraRect(
-                                    box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat()
-                                ), symbol.cornerPoints?.map { CameraPoint(it.x.toFloat(), it.y.toFloat()) }.orEmpty())
+                                CameraTextSpan(
+                                    symbolStart,
+                                    symbolCursor,
+                                    CameraRect(
+                                        box.left + offsetX,
+                                        box.top + offsetY,
+                                        box.right + offsetX,
+                                        box.bottom + offsetY
+                                    ),
+                                    symbol.cornerPoints?.map { CameraPoint(it.x + offsetX, it.y + offsetY) }.orEmpty()
+                                )
                             }
                         }
                         // Prefer character geometry; element bounds remain useful when symbols are unavailable.
                         addAll(symbols)
                         if (symbols.sumOf { it.end - it.start } < element.text.length)
                             element.boundingBox?.takeUnless { it.isEmpty }?.let { box ->
-                            add(CameraTextSpan(start, cursor, CameraRect(
-                                box.left.toFloat(), box.top.toFloat(), box.right.toFloat(), box.bottom.toFloat()
-                            ), element.cornerPoints?.map { CameraPoint(it.x.toFloat(), it.y.toFloat()) }.orEmpty()))
+                            add(
+                                CameraTextSpan(
+                                    start,
+                                    cursor,
+                                    CameraRect(
+                                        box.left + offsetX,
+                                        box.top + offsetY,
+                                        box.right + offsetX,
+                                        box.bottom + offsetY
+                                    ),
+                                    element.cornerPoints?.map { CameraPoint(it.x + offsetX, it.y + offsetY) }.orEmpty()
+                                )
+                            )
                         }
                     }
                 }

@@ -4,9 +4,7 @@ import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Matrix
-import android.hardware.SensorManager
 import android.util.Rational
-import android.view.OrientationEventListener
 import android.view.Surface
 import android.view.View
 import android.view.ViewTreeObserver
@@ -23,15 +21,16 @@ import androidx.camera.view.PreviewView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.Observer
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
 @MainThread
 internal class CameraPreviewBinding(
     context: Context,
-    private val analysis: ImageAnalysis,
+    private val analysis: ImageAnalysis? = null,
     private val capture: ImageCapture,
-    private val onTransform: (Matrix?) -> Unit,
+    private val onTransform: (Matrix?) -> Unit = {},
     private val onError: () -> Unit
 ) : AutoCloseable {
     private val appContext = context.applicationContext
@@ -72,69 +71,77 @@ internal class CameraPreviewBinding(
             try {
                 onTransform(null)
                 lastTransform = null
-                if (camera != null) available.unbind(preview, capture, analysis)
-                camera = available.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA,
-                    UseCaseGroup.Builder().setViewPort(viewport)
-                        .addUseCase(preview).addUseCase(capture).addUseCase(analysis).build())
+                if (camera != null) {
+                    if (analysis != null) available.unbind(preview, capture, analysis)
+                    else available.unbind(preview, capture)
+                }
+                val group = UseCaseGroup.Builder().setViewPort(viewport)
+                    .addUseCase(preview).addUseCase(capture).apply {
+                        analysis?.let(::addUseCase)
+                    }.build()
+                camera = available.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, group)
                 boundAspect = naturalAspect
+                previewView.post { if (!closed.get()) updateTransform() }
             } catch (_: RuntimeException) {
                 onError()
             }
         }
 
+        fun syncRotation() {
+            val rotation = previewView.display?.rotation ?: Surface.ROTATION_0
+            if (preview.targetRotation != rotation ||
+                (analysis != null && analysis.targetRotation != rotation) ||
+                capture.targetRotation != rotation
+            ) {
+                preview.targetRotation = rotation
+                analysis?.targetRotation = rotation
+                capture.targetRotation = rotation
+                lastTransform = null
+            }
+        }
+
         val layoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            syncRotation()
             bindIfNeeded()
             updateTransform()
         }
         val drawListener = ViewTreeObserver.OnPreDrawListener {
             if (!closed.get()) {
-                val rotation = previewView.display?.rotation ?: Surface.ROTATION_0
-                if (preview.targetRotation != rotation) preview.targetRotation = rotation
+                syncRotation()
                 updateTransform()
             }
             true
-        }
-        val orientationListener = object : OrientationEventListener(appContext, SensorManager.SENSOR_DELAY_NORMAL) {
-            override fun onOrientationChanged(orientation: Int) {
-                if (orientation == ORIENTATION_UNKNOWN || closed.get()) return
-                val rotation = when (orientation) {
-                    in 45..134 -> Surface.ROTATION_270
-                    in 135..224 -> Surface.ROTATION_180
-                    in 225..314 -> Surface.ROTATION_90
-                    else -> Surface.ROTATION_0
-                }
-                if (analysis.targetRotation != rotation) {
-                    onTransform(null)
-                    lastTransform = null
-                    analysis.targetRotation = rotation
-                    capture.targetRotation = rotation
-                }
-            }
         }
         val attachListener = object : View.OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(view: View) { bindIfNeeded() }
             override fun onViewDetachedFromWindow(view: View) {
                 onTransform(null)
-                provider?.unbind(preview, capture, analysis)
+                if (analysis != null) provider?.unbind(preview, capture, analysis)
+                else provider?.unbind(preview, capture)
                 camera = null
             }
         }
+        val streamObserver = Observer<PreviewView.StreamState> { state ->
+            if (!closed.get() && state == PreviewView.StreamState.STREAMING) {
+                updateTransform()
+            }
+        }
         detach = {
-            orientationListener.disable()
+            previewView.previewStreamState.removeObserver(streamObserver)
             previewView.removeOnAttachStateChangeListener(attachListener)
             previewView.removeOnLayoutChangeListener(layoutListener)
             if (previewView.viewTreeObserver.isAlive) previewView.viewTreeObserver.removeOnPreDrawListener(drawListener)
             preview.setSurfaceProvider(null)
         }
         return try {
+            previewView.previewStreamState.observe(owner, streamObserver)
             previewView.addOnAttachStateChangeListener(attachListener)
             previewView.addOnLayoutChangeListener(layoutListener)
             previewView.viewTreeObserver.addOnPreDrawListener(drawListener)
             preview.targetRotation = previewView.display?.rotation ?: Surface.ROTATION_0
-            analysis.targetRotation = preview.targetRotation
+            analysis?.targetRotation = preview.targetRotation
             capture.targetRotation = preview.targetRotation
             preview.setSurfaceProvider(previewView.surfaceProvider)
-            orientationListener.enable()
             val future = ProcessCameraProvider.getInstance(appContext)
             future.addListener({
                 if (!closed.get()) {
@@ -174,7 +181,8 @@ internal class CameraPreviewBinding(
             detach = null
             view = null
             try {
-                provider?.unbind(preview, capture, analysis)
+                if (analysis != null) provider?.unbind(preview, capture, analysis)
+                else provider?.unbind(preview, capture)
             } finally {
                 camera = null
                 provider = null

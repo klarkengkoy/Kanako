@@ -39,10 +39,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.boundsInWindow
-import com.smyddevstudio.kanako.ui.components.LocalTutorialFocus
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
@@ -54,12 +50,10 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.smyddevstudio.kanako.R
-import com.smyddevstudio.kanako.service.ReadingTarget
-import com.smyddevstudio.kanako.service.selectReading
 import com.smyddevstudio.kanako.camera.CameraReaderViewModel
 import com.smyddevstudio.kanako.camera.LiveCameraSession
+import com.smyddevstudio.kanako.data.tokenizer.ReaderPreparationManager
 import com.smyddevstudio.kanako.model.KanakoPreferences
-import com.smyddevstudio.kanako.ui.components.CameraReadingOverlay
 
 @Composable
 internal fun CameraReaderScreen(
@@ -71,7 +65,8 @@ internal fun CameraReaderScreen(
     preferences: KanakoPreferences = KanakoPreferences(),
     onNavigateToGallery: () -> Unit = {},
     onPermissionDenied: () -> Unit = onBack,
-    onCameraPermissionChanged: (Boolean) -> Unit = {}
+    onCameraPermissionChanged: (Boolean) -> Unit = {},
+    onCompleteCameraTip: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -96,6 +91,7 @@ internal fun CameraReaderScreen(
     }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val captureThumbnail by viewModel.captureThumbnail.collectAsStateWithLifecycle()
+    val preparationState by ReaderPreparationManager.state.collectAsStateWithLifecycle()
     val savedImages = remember(context) { SavedCameraImages(context) }
     var galleryVersion by remember { mutableIntStateOf(0) }
     var latestSavedImage by remember { mutableStateOf<SavedCameraImage?>(null) }
@@ -108,14 +104,6 @@ internal fun CameraReaderScreen(
             latestSavedImage = null
         }
     }
-    val tutorialFocus = LocalTutorialFocus.current
-    var viewBounds by remember { mutableStateOf(Rect.Zero) }
-    var tutorialWord by remember(tutorialFocus) { mutableStateOf<String?>(null) }
-    DisposableEffect(tutorialFocus) {
-        onDispose { tutorialFocus?.bounds?.remove("camera_readings") }
-    }
-    var readingTargets by remember { mutableStateOf(emptyList<ReadingTarget>()) }
-    var selectedReading by remember { mutableStateOf<String?>(null) }
     var granted by remember { mutableStateOf(hasCameraPermission(context)) }
     var requested by rememberSaveable { mutableStateOf(false) }
     var rationale by remember { mutableStateOf(false) }
@@ -130,10 +118,9 @@ internal fun CameraReaderScreen(
             onPermissionDenied()
         }
     }
-    LaunchedEffect(granted) { onCameraPermissionChanged(granted) }
-    LaunchedEffect(tutorialFocus, granted) {
-        tutorialFocus?.message = if (granted) null else R.string.camera_state_permission_body
-        tutorialFocus?.heading = if (granted) null else R.string.camera_state_permission
+    LaunchedEffect(granted) {
+        onCameraPermissionChanged(granted)
+        if (granted) ReaderPreparationManager.ensureReady(context)
     }
     val activity = context.cameraActivity()
     DisposableEffect(activity, granted) {
@@ -182,10 +169,7 @@ internal fun CameraReaderScreen(
             if (viewModel.state.value.photo != null) viewModel.returnToLive()
             viewModel.resumeLive()
             try {
-                val created = LiveCameraSession(
-                    context, viewModel::liveTicket, viewModel::invalidateGeometry,
-                    viewModel::receiveLive, viewModel::cameraError
-                )
+                val created = LiveCameraSession(context, viewModel::cameraError)
                 active = created
                 session = created
                 streamObserver = Observer { viewModel.previewReady(it == PreviewView.StreamState.STREAMING) }
@@ -258,6 +242,11 @@ internal fun CameraReaderScreen(
             }
         },
         onRetry = { retry++ },
+        preparationState = preparationState,
+        onRetryPreparation = {
+            ReaderPreparationManager.ensureReady(context, retry = true)
+            retry++
+        },
         onZoom = { factor ->
             viewModel.invalidateGeometry()
             session?.zoomBy(factor)
@@ -265,6 +254,8 @@ internal fun CameraReaderScreen(
         modifier = Modifier,
         permissionLabel = if (permanentlyDenied) R.string.camera_settings else R.string.camera_allow,
         displayRotation = displayRotation,
+        showFirstUseTip = !preferences.hasCompletedCameraTip,
+        onDismissTip = onCompleteCameraTip,
         viewfinder = { cameraModifier ->
             Box(Modifier.fillMaxSize()) {
                 AndroidView(
@@ -276,15 +267,10 @@ internal fun CameraReaderScreen(
                             preview = this
                         }
                     },
-                    modifier = cameraModifier.onGloballyPositioned { viewBounds = it.boundsInWindow() }.cameraReaderGestures(
+                    modifier = cameraModifier.cameraReaderGestures(
                         onZoom = { if (it != 1f) session?.zoomBy(it) },
                         onFocus = { session?.focusAt(it) },
-                        onInteraction = viewModel::invalidateGeometry,
-                        onSelect = { point ->
-                            selectedReading = selectReading(readingTargets, point.x, point.y, selectedReading)
-                            com.smyddevstudio.kanako.service.GuidedReaderSession.action(if (selectedReading != null) "selected" else "dismissed")
-                            selectedReading != null
-                        }
+                        onInteraction = viewModel::invalidateGeometry
                     ),
                     update = { it.contentDescription = liveDescription },
                     onRelease = { released ->
@@ -294,30 +280,6 @@ internal fun CameraReaderScreen(
                         }
                     }
                 )
-                CameraReadingOverlay(state.lines, preferences, Modifier.fillMaxSize(),
-                    selected = selectedReading, onTargets = { targets ->
-                        readingTargets = targets
-                        if (tutorialFocus != null) {
-                            val chosen = targets.firstOrNull { it.key == tutorialWord }
-                                ?: targets.minByOrNull {
-                                    val dx = (it.anchor.left + it.anchor.right) / 2f - viewBounds.width / 2f
-                                    val dy = (it.anchor.top + it.anchor.bottom) / 2f - viewBounds.height / 2f
-                                    dx * dx + dy * dy
-                                }
-                            tutorialWord = chosen?.key
-                            if (chosen == null) tutorialFocus.bounds.remove("camera_readings")
-                            else tutorialFocus.bounds["camera_readings"] = Rect(
-                                minOf(chosen.anchor.left, chosen.label.left).toFloat() + viewBounds.left,
-                                minOf(chosen.anchor.top, chosen.label.top).toFloat() + viewBounds.top,
-                                maxOf(chosen.anchor.right, chosen.label.right).toFloat() + viewBounds.left,
-                                maxOf(chosen.anchor.bottom, chosen.label.bottom).toFloat() + viewBounds.top)
-                        }
-                        if (selectedReading != null && targets.none { it.key == selectedReading }) selectedReading = null
-                    },
-                    onSelectReading = {
-                        selectedReading = it
-                        com.smyddevstudio.kanako.service.GuidedReaderSession.action("selected")
-                    })
             }
         }
     )

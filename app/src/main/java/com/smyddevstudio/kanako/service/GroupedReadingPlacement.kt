@@ -42,15 +42,21 @@ internal fun <T> placeGroupedReadings(
         return GroupedRubyPlacement(bounds, font, size)
     }
     val minimum = requests.indices.map { measured(it, minimumFontPixels) }
+    val kept = MutableList<GroupedRubyPlacement<T>?>(requests.size) { null }
+    for (index in requests.indices) {
+        val candidate = minimum[index] ?: continue
+        val overlapsKept = kept.any { it != null && it.bounds.intersection(candidate.bounds) != null }
+        if (!overlapsKept) kept[index] = candidate
+    }
     val result = MutableList<GroupedRubyPlacement<T>?>(requests.size) { null }
     fun fits(index: Int, candidate: GroupedRubyPlacement<T>): Boolean =
-        minimum.indices.none { other ->
-            other != index && (minimum[other]?.bounds?.intersection(candidate.bounds) != null ||
+        kept.indices.none { other ->
+            other != index && (kept[other]?.bounds?.intersection(candidate.bounds) != null ||
                 result[other]?.bounds?.intersection(candidate.bounds) != null)
         }
     requests.forEachIndexed { index, request ->
         checkCancellation()
-        var best = minimum[index]?.takeIf { fits(index, it) } ?: return@forEachIndexed
+        var best = kept[index]?.takeIf { fits(index, it) } ?: return@forEachIndexed
         val sourceSize = if (request.vertical) request.anchor.right - request.anchor.left
             else request.anchor.bottom - request.anchor.top
         val natural = preferredReadingFontPixels(minimumFontPixels, sourceSize.toFloat(), sizeScale)

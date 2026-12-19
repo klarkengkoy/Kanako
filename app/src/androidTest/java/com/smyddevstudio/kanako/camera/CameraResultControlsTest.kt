@@ -29,7 +29,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.smyddevstudio.kanako.R
 import com.smyddevstudio.kanako.ui.screens.CameraResultContent
-import com.smyddevstudio.kanako.ui.screens.cameraStatusString
 import com.smyddevstudio.kanako.ui.theme.KanakoTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -96,17 +95,35 @@ class CameraResultControlsTest {
         val photo = CameraPhoto.fromOwnedBitmap(Bitmap.createBitmap(40, 30, Bitmap.Config.ARGB_8888))
         val status = mutableStateOf(CameraReadingStatus.NO_TEXT)
         var backs = 0
+        var mascotTaps = 0
         try {
             compose.setContent {
                 KanakoTheme {
-                    CameraResultContent(CameraReaderUiState(status = status.value, photo = photo), { backs++ }, {})
+                    CameraResultContent(
+                        CameraReaderUiState(status = status.value, photo = photo),
+                        { backs++ },
+                        {},
+                        onMascotTap = { mascotTaps++ }
+                    )
                 }
             }
-            for (state in listOf(CameraReadingStatus.NO_TEXT, CameraReadingStatus.READ_ERROR, CameraReadingStatus.MODEL_NEEDED)) {
+            val expectedText = mapOf(
+                CameraReadingStatus.NO_TEXT to R.string.camera_photo_no_text_tip,
+                CameraReadingStatus.READ_ERROR to R.string.camera_photo_read_error_tip,
+                CameraReadingStatus.MODEL_NEEDED to R.string.reading_model_missing
+            )
+            val kanako = compose.onNodeWithContentDescription(context.getString(R.string.floating_control_description))
+            for ((state, textRes) in expectedText) {
                 compose.runOnIdle { status.value = state }
-                compose.onAllNodesWithText(context.getString(cameraStatusString(state))).onFirst().assertIsDisplayed()
-                compose.onNodeWithContentDescription(context.getString(R.string.floating_control_description)).assertIsDisplayed()
+                compose.onAllNodesWithText(context.getString(textRes)).onFirst().assertIsDisplayed()
+                kanako.assertIsDisplayed()
             }
+            compose.runOnIdle { status.value = CameraReadingStatus.NO_TEXT }
+            kanako.performClick()
+            compose.runOnIdle { assertEquals(1, mascotTaps) }
+            compose.runOnIdle { status.value = CameraReadingStatus.READ_ERROR }
+            kanako.performClick()
+            compose.runOnIdle { assertEquals(2, mascotTaps) }
             compose.onNodeWithContentDescription(context.getString(R.string.navigate_back)).performClick()
             compose.runOnIdle { assertEquals(1, backs) }
         } finally { photo.close() }

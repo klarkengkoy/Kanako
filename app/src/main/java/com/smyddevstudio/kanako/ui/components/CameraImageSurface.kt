@@ -138,7 +138,9 @@ internal fun CameraPhotoSurface(
     preferences: KanakoPreferences,
     modifier: Modifier = Modifier,
     showReadings: Boolean = true,
-    topOverlayHeight: Int = 0
+    topOverlayHeight: Int = 0,
+    onWordSelected: (String?) -> Unit = {},
+    onViewportChanged: (ReadingBounds, Float) -> Unit = { _, _ -> }
 ) {
     val lease = remember(photo) { photo.acquire() }
     DisposableEffect(lease) { onDispose { lease?.close() } }
@@ -165,6 +167,10 @@ internal fun CameraPhotoSurface(
         kotlin.math.floor((size.width - insets.getRight(density, direction) - left) / scale).toInt().coerceIn(0, photo.width),
         kotlin.math.floor((size.height - insets.getBottom(density) - top) / scale).toInt().coerceIn(0, photo.height)
     )
+    val currentOnViewportChanged by rememberUpdatedState(onViewportChanged)
+    LaunchedEffect(fit != null, visibleClip, gesture.zoom) {
+        if (fit != null) currentOnViewportChanged(visibleClip, gesture.zoom)
+    }
     val sourceKey = remember(lines, photo, preferences.scriptType) { Any() }
     val sources by produceState<Pair<Any, List<CameraPhotoReading>>?>(null, sourceKey) {
         val computed = withContext(Dispatchers.Default) {
@@ -209,7 +215,7 @@ internal fun CameraPhotoSurface(
     val description = stringResource(R.string.camera_photo_description)
     fun select(key: String?) {
         selected = key
-        com.smyddevstudio.kanako.service.GuidedReaderSession.action(if (key != null) "selected" else "dismissed")
+        onWordSelected(key)
     }
     fun zoom(factor: Float): Boolean {
         gesture = gesture.update(factor, 0f, 0f, size.width / 2f, size.height / 2f,

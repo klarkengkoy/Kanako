@@ -46,7 +46,10 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.smyddevstudio.kanako.KanakoApplication
 import com.smyddevstudio.kanako.MainActivity
+import com.smyddevstudio.kanako.data.tokenizer.ReaderPreparationManager
+import com.smyddevstudio.kanako.data.tokenizer.ReaderPreparationState
 import com.smyddevstudio.kanako.data.repository.UserPreferencesRepository
 import com.smyddevstudio.kanako.model.FabSize
 import com.smyddevstudio.kanako.model.KanakoPreferences
@@ -91,6 +94,7 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
     private val floatingControlsVisible = mutableStateOf(true)
     private val readingStatus = mutableIntStateOf(R.string.reading_ready)
     private val isReading = mutableStateOf(false)
+    private val preparationState = mutableStateOf<ReaderPreparationState>(ReaderPreparationState.Idle)
     private val requestGate = SnapshotRequestGate()
     private var lastScreenRevision = KanakoScreenContext.revision.value
     private var unsubscribeScreenUpdates: (() -> Unit)? = null
@@ -105,6 +109,7 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
     private var inputHidden = false
     private var screenCapturePaused = false
     private var screenStateReceiverRegistered = false
+    private var sawFirstFloatingRead = false
 
     private val screenStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -159,7 +164,7 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
     }
 
     private fun setOverlayHidden(requestedHidden: Boolean) {
-        val hidden = requestedHidden || KanakoOverlaySession.photoReaderVisible.value || (GuidedReaderSession.active && !GuidedReaderSession.sampleVisible)
+        val hidden = requestedHidden || KanakoOverlaySession.photoReaderVisible.value
         floatingControlsVisible.value = !hidden
         val visibility = if (hidden) View.INVISIBLE else View.VISIBLE
         overlayView?.visibility = visibility
@@ -209,6 +214,17 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
         }
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         screenCaptureEngine = ScreenCaptureEngine()
+        ReaderPreparationManager.ensureReady(applicationContext)
+        serviceScope.launch {
+            var previous: ReaderPreparationState = ReaderPreparationState.Idle
+            ReaderPreparationManager.state.collect { state ->
+                preparationState.value = state
+                if (state == ReaderPreparationState.Ready && previous != ReaderPreparationState.Ready && autoReader.enabled) {
+                    scheduleAutomaticRead()
+                }
+                previous = state
+            }
+        }
         serviceScope.launch {
             val initialPreferences = preferencesRepository.userPreferencesFlow.first()
             showRecognizedTextOverlay()
@@ -224,16 +240,6 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
             }.collect { hidden ->
                 inputHidden = hidden
                 setOverlayHidden(hidden || screenCapturePaused)
-            }
-        }
-        serviceScope.launch {
-            GuidedReaderSession.state.collect {
-                clearReading()
-                setOverlayHidden(inputHidden || screenCapturePaused)
-                if (GuidedReaderSession.allowsAutomaticRead) {
-                    autoReadPausedUntilMovement = false
-                    scheduleAutomaticRead()
-                }
             }
         }
         serviceScope.launch {
@@ -277,9 +283,18 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
         }
     }
 
+    private fun persistFloatingTipIfSeen() {
+        if (!sawFirstFloatingRead) return
+        val scope = (applicationContext as? KanakoApplication)?.appScope ?: return
+        scope.launch {
+            preferencesRepository.completeFloatingTip()
+        }
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         super.onStartCommand(intent, flags, startId)
         if (intent?.action == ACTION_STOP_SERVICE) {
+            persistFloatingTipIfSeen()
             KanakoOverlaySession.setActive(false)
             stopSelf()
             return START_NOT_STICKY
@@ -314,6 +329,14 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
     private fun readOrClear() {
         autoReader.cancel()
         automaticReadPending = false
+        val currentPrep = preparationState.value
+        if (currentPrep is ReaderPreparationState.Failed) {
+            ReaderPreparationManager.ensureReady(applicationContext, retry = true)
+            return
+        }
+        if (currentPrep is ReaderPreparationState.DownloadingOcr ||
+            currentPrep is ReaderPreparationState.PreparingDictionary
+        ) return
         if (isReading.value || hasVisibleReadings.value) {
             clearReading()
             autoReadPausedUntilMovement = true
@@ -343,10 +366,6 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
     private fun scheduleAutomaticRead() {
         if (inspectingReading) {
             refreshAfterInspection = autoReader.enabled
-            autoReader.cancel()
-            return
-        }
-        if (GuidedReaderSession.active && !GuidedReaderSession.allowsAutomaticRead) {
             autoReader.cancel()
             return
         }
@@ -414,8 +433,6 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
             refreshAfterInspection = autoReader.enabled
             return
         }
-        if (GuidedReaderSession.active && (!GuidedReaderSession.allowsSource(isOwnPackage = true) ||
-                (automatic && !GuidedReaderSession.allowsAutomaticRead))) return
         if (!canDrawOverlays(this) || !KanakoAccessibilityService.connected.value) {
             stopSelf()
             return
@@ -467,16 +484,9 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
                 result.fold(
                     onSuccess = { lines ->
                         annotationInput?.clear()
-                        val sample = GuidedReaderSession.state.value.sampleBounds
-                        val visibleLines = if (GuidedReaderSession.active) lines.mapNotNull { line ->
-                            val clip = sample?.intersection(line.clip) ?: return@mapNotNull null
-                            if (line.bounds.centerX() !in clip.left until clip.right ||
-                                line.bounds.centerY() !in clip.top until clip.bottom) return@mapNotNull null
-                            GuidedReaderSession.alignSample(line).copy(clip = clip)
-                        } else lines
-                        recognizedTextLines.value = visibleLines
+                        recognizedTextLines.value = lines
                         hasVisibleReadings.value = false
-                        readingStatus.intValue = if (visibleLines.isEmpty()) R.string.reading_no_text
+                        readingStatus.intValue = if (lines.isEmpty()) R.string.reading_no_text
                             else R.string.reading_working
                     },
                     onFailure = { error ->
@@ -528,6 +538,10 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
         ).apply {
             gravity = Gravity.TOP or Gravity.START
             alpha = 0.8f
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                setFitInsetsTypes(0)
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
         }
 
         val host = ReadingOverlayHost(this).apply {
@@ -549,33 +563,25 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
                     val lines = recognizedTextLines.value
                     val readingInProgress = isReading.value
                     val status = readingStatus.intValue
-                    val tutorial by GuidedReaderSession.state.collectAsStateWithLifecycle()
-                    val tutorialSelection = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
                     RecognizedTextOverlayContent(
-                        tutorialContrast = tutorial.active,
                         lines = lines,
                         preferences = preferences,
                         origin = annotationOrigin.value,
                         onInteractionChanged = { interaction ->
                             if (recognizedTextLines.value === lines) {
-                                if (tutorial.active && !tutorial.highlightPractice) input.clear()
-                                else input.update(interaction)
+                                input.update(interaction)
                             }
                         },
                         onInspectionChanged = { selected ->
                             if (recognizedTextLines.value === lines) {
                                 setReadingInspection(selected)
-                                if (selected != tutorialSelection.value) {
-                                    tutorialSelection.value = selected
-                                    GuidedReaderSession.action(if (selected) "selected" else "dismissed")
-                                }
                             }
                         },
                         onReadingsVisibleChanged = { visible ->
                             if (recognizedTextLines.value === lines && isReading.value == readingInProgress &&
                                 readingStatus.intValue == status
                             ) {
-                                if (visible && !hasVisibleReadings.value) GuidedReaderSession.action("readings")
+                                if (visible) sawFirstFloatingRead = true
                                 hasVisibleReadings.value = visible
                                 if (!readingInProgress && lines.isNotEmpty() && status in listOf(
                                         R.string.reading_working, R.string.reading_shown, R.string.reading_no_text
@@ -682,14 +688,20 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
                     val preferences by preferencesRepository.userPreferencesFlow
                         .collectAsStateWithLifecycle(initialValue = initialPreferences)
 
-                    val tutorial by GuidedReaderSession.state.collectAsStateWithLifecycle()
                     FloatingOverlayContent(
-                        guided = tutorial.active,
                         preferences = preferences,
                         mirrorMascot = floatingOnLeft.value,
                         controlsVisible = floatingControlsVisible.value,
                         isReading = isReading.value,
                         statusMessage = readingStatus.intValue,
+                        preparationState = preparationState.value,
+                        onRetryPreparation = {
+                            ReaderPreparationManager.ensureReady(applicationContext, retry = true)
+                        },
+                        showFirstUseTip = !preferences.hasCompletedFloatingTip,
+                        onDismissFirstUseTip = {
+                            serviceScope.launch { preferencesRepository.completeFloatingTip() }
+                        },
                         onControlSizeChanged = { width ->
                             floatingControlWidth = width
                             positionFloatingOverlay()
@@ -733,6 +745,9 @@ class KanakoOverlayService : Service(), LifecycleOwner, SavedStateRegistryOwner,
                             startActivity(appIntent)
                         },
                         onStopService = {
+                            if (!preferences.hasCompletedFloatingTip) {
+                                persistFloatingTipIfSeen()
+                            }
                             KanakoOverlaySession.setActive(false)
                             stopSelf()
                         }

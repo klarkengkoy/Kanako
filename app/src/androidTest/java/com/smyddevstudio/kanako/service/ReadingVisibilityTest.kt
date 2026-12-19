@@ -83,18 +83,23 @@ class ReadingVisibilityTest {
         compose.runOnIdle { assertEquals(false, visible) }
     }
 
-    @Test fun aReadingThatCannotFitTheViewportDoesNotReportSuccess() {
+    @Test fun selectableHighlightCountsWhenAnAutomaticLabelCannotFit() {
+        val clip = ReadingBounds(100, 200, 200, 240)
         var visible: Boolean? = null
+        var regions: List<ReadingBounds>? = null
         compose.setContent {
             KanakoTheme {
-                RecognizedTextOverlayContent(listOf(readable.copy(
-                    bounds = Rect(0, 0, 1, 1), clip = ReadingBounds(0, 0, 1, 1))),
-                    KanakoPreferences(), IntOffset.Zero, Modifier.testTag("readings"),
-                    onReadingsVisibleChanged = { visible = it })
+                RecognizedTextOverlayContent(listOf(readable.copy(clip = clip)),
+                    KanakoPreferences(autoReadAfterScroll = true), IntOffset.Zero, Modifier.testTag("readings"),
+                    onReadingsVisibleChanged = { visible = it },
+                    onInteractionChanged = { regions = it.regions })
             }
         }
         compose.onNodeWithTag("readings").assertTextEquals("")
-        compose.runOnIdle { assertEquals(false, visible) }
+        compose.runOnIdle {
+            assertEquals(true, visible)
+            assertEquals(listOf(clip), regions)
+        }
     }
 
     @Test fun fallbackTokenizationReportsSuccessOnlyAfterAReadingIsPlaced() {

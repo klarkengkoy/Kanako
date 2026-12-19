@@ -56,46 +56,65 @@ class FloatingReaderControlsTest {
     @get:Rule val compose = createComposeRule()
 
 
-    @Test fun tutorialDoubleTapKeepsReadingsAndAllowsRepeatedScriptChanges() {
+    @Test fun doubleTapKeepsReadingsAndAllowsRepeatedScriptChanges() {
         val preferences = mutableStateOf(KanakoPreferences())
         var clears = 0
         var switches = 0
-        GuidedReaderSession.begin()
-        GuidedReaderSession.setSampleVisible(true)
-        try {
-            compose.setContent {
-                KanakoTheme {
-                    FloatingOverlayContent(
-                        preferences = preferences.value, showFurigana = true,
-                        guided = true,
-                        onReadOrClear = { clears++ },
-                        onDrag = { _, _ -> }, onDragEnd = {},
-                        onToggleScriptType = {
-                            switches++
-                            preferences.value = preferences.value.copy(
-                                scriptType = if (preferences.value.scriptType == ScriptType.KANA)
-                                    ScriptType.ROMAJI else ScriptType.KANA
-                            )
-                        },
-                        onOpenApp = {}, onStopService = {}
-                    )
-                }
+        compose.setContent {
+            KanakoTheme {
+                FloatingOverlayContent(
+                    preferences = preferences.value, showFurigana = true,
+                    showServiceActions = false,
+                    onReadOrClear = { clears++ },
+                    onDrag = { _, _ -> }, onDragEnd = {},
+                    onToggleScriptType = {
+                        switches++
+                        preferences.value = preferences.value.copy(
+                            scriptType = if (preferences.value.scriptType == ScriptType.KANA)
+                                ScriptType.ROMAJI else ScriptType.KANA
+                        )
+                    },
+                    onOpenApp = {}, onStopService = {}
+                )
             }
-            val context = InstrumentationRegistry.getInstrumentation().targetContext
-            fun scriptLabel(id: Int) = context.getString(R.string.controls_script, context.getString(id))
-            compose.onNodeWithContentDescription(description).performTouchInput { doubleClick() }
-            compose.onNodeWithText(scriptLabel(R.string.script_kana)).assertIsDisplayed().performClick()
-            compose.onNodeWithText(scriptLabel(R.string.script_romaji)).assertIsDisplayed().performClick()
-            compose.onNodeWithText(scriptLabel(R.string.script_kana)).assertIsDisplayed()
-            compose.onNodeWithText(context.getString(R.string.controls_stop)).assertDoesNotExist()
-            compose.runOnIdle {
-                assertEquals(0, clears)
-                assertEquals(2, switches)
-                assertTrue(GuidedReaderSession.active)
-            }
-        } finally {
-            GuidedReaderSession.end()
         }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        fun scriptLabel(id: Int) = context.getString(R.string.controls_script, context.getString(id))
+        compose.onNodeWithContentDescription(description).performTouchInput { doubleClick() }
+        compose.onNodeWithText(scriptLabel(R.string.script_kana)).assertIsDisplayed().performClick()
+        compose.onNodeWithText(scriptLabel(R.string.script_romaji)).assertIsDisplayed().performClick()
+        compose.onNodeWithText(scriptLabel(R.string.script_kana)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.controls_stop)).assertDoesNotExist()
+        compose.runOnIdle {
+            assertEquals(0, clears)
+            assertEquals(2, switches)
+        }
+    }
+
+    @Test fun firstUseTipShowsPromptAndCanBeDismissed() {
+        val showTip = mutableStateOf(true)
+        var dismissed = 0
+        compose.setContent {
+            KanakoTheme {
+                FloatingOverlayContent(
+                    preferences = KanakoPreferences(),
+                    showFurigana = false,
+                    showFirstUseTip = showTip.value,
+                    onDismissFirstUseTip = {
+                        dismissed++
+                        showTip.value = false
+                    },
+                    onReadOrClear = {},
+                    onDrag = { _, _ -> }, onDragEnd = {},
+                    onToggleScriptType = {}, onOpenApp = {}, onStopService = {}
+                )
+            }
+        }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        compose.onNodeWithText(context.getString(R.string.floating_tip_tap)).assertIsDisplayed()
+        compose.onNodeWithText(context.getString(R.string.tip_got_it)).assertIsDisplayed().performClick()
+        compose.runOnIdle { assertEquals(1, dismissed) }
+        compose.onNodeWithText(context.getString(R.string.floating_tip_tap)).assertDoesNotExist()
     }
 
     private val description get() = InstrumentationRegistry.getInstrumentation().targetContext
@@ -530,7 +549,7 @@ class FloatingReaderControlsTest {
         compose.runOnIdle { assertEquals(listOf(true, false), changes) }
         openMenu()
         compose.onNodeWithText(mode(R.string.mode_tap_to_read)).performScrollTo().performClick()
-        compose.onNodeWithText(context.getString(R.string.auto_read_disclosure)).assertDoesNotExist()
+        compose.onNodeWithText(context.getString(R.string.auto_read_summary)).assertDoesNotExist()
         compose.runOnIdle { assertEquals(listOf(true, false, true), changes) }
     }
 

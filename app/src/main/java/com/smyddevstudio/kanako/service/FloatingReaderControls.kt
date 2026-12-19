@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -24,6 +23,7 @@ import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
@@ -69,6 +69,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.smyddevstudio.kanako.R
+import com.smyddevstudio.kanako.data.tokenizer.ReaderPreparationState
 import com.smyddevstudio.kanako.model.FabSize
 import com.smyddevstudio.kanako.model.KanakoPreferences
 import com.smyddevstudio.kanako.ui.components.labelRes
@@ -96,12 +97,15 @@ fun FloatingOverlayContent(
     isReading: Boolean = false,
     statusMessage: Int = R.string.reading_ready,
     controlsVisible: Boolean = true,
-    guided: Boolean = false,
     interactionEnabled: Boolean = true,
     showServiceActions: Boolean = true,
     statusDescription: String? = null,
     animateWhenReadingsShown: Boolean = false,
-    onUpdateAutoReadAfterScroll: ((Boolean) -> Unit)? = null
+    showFirstUseTip: Boolean = false,
+    onDismissFirstUseTip: () -> Unit = {},
+    onUpdateAutoReadAfterScroll: ((Boolean) -> Unit)? = null,
+    preparationState: ReaderPreparationState = ReaderPreparationState.Ready,
+    onRetryPreparation: () -> Unit = {}
 ) {
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnDragEnd by rememberUpdatedState(onDragEnd)
@@ -112,9 +116,18 @@ fun FloatingOverlayContent(
     var reaction by remember { mutableStateOf<Int?>(null) }
     var reactionVersion by remember { mutableIntStateOf(0) }
     var motion by remember { mutableStateOf(FloatingMascotMotion()) }
+    var sawFirstFloatingRead by remember { mutableStateOf(false) }
+    var isDragging by remember { mutableStateOf(false) }
     val animationsEnabled = rememberAnimationsEnabled()
-    LaunchedEffect(isReading, controlsVisible, animationsEnabled) {
-        motion = motion.update(isReading, controlsVisible, animationsEnabled)
+    LaunchedEffect(showFirstUseTip, showFurigana) {
+        if (!showFirstUseTip) sawFirstFloatingRead = false
+        else if (showFurigana) sawFirstFloatingRead = true
+    }
+    val preparing = preparationState is ReaderPreparationState.DownloadingOcr ||
+        preparationState is ReaderPreparationState.PreparingDictionary
+    val prepFailed = preparationState is ReaderPreparationState.Failed
+    LaunchedEffect(isReading, preparing, controlsVisible, animationsEnabled) {
+        motion = motion.update(isReading || preparing, controlsVisible, animationsEnabled)
     }
     LaunchedEffect(showFurigana, animateWhenReadingsShown, controlsVisible, animationsEnabled) {
         if (showFurigana && animateWhenReadingsShown && controlsVisible && animationsEnabled) {
@@ -125,9 +138,9 @@ fun FloatingOverlayContent(
     }
     fun openControls() {
         if (!interactionEnabled) return
+        if (showFirstUseTip && sawFirstFloatingRead) onDismissFirstUseTip()
         statusPopupMessage = null
         isExpanded = true
-        GuidedReaderSession.action("menu")
     }
     val accessibilityManager = LocalAccessibilityManager.current
     fun dismiss() {
@@ -182,7 +195,6 @@ fun FloatingOverlayContent(
     ) {
         Box(
             modifier = Modifier.fillMaxSize()
-                .then(if (guided) Modifier.border(2.dp, MaterialTheme.colorScheme.primary, CircleShape) else Modifier)
                 .systemGestureExclusion()
                 .semantics {
                     contentDescription = controlDescription
@@ -190,9 +202,16 @@ fun FloatingOverlayContent(
                 }
                 .combinedClickable(
                     enabled = interactionEnabled,
-                    onClick = { dismiss(); readAttempt++; onReadOrClear(); GuidedReaderSession.action("toggle") },
-                    onLongClick = { if (guided) openControls() else { statusPopupMessage = null; isExpanded = !isExpanded } },
-                    onDoubleClick = { if (guided) openControls() else { statusPopupMessage = null; isExpanded = !isExpanded } }
+                    onClick = {
+                        if (showFirstUseTip && sawFirstFloatingRead && showFurigana) {
+                            onDismissFirstUseTip()
+                        }
+                        dismiss()
+                        readAttempt++
+                        onReadOrClear()
+                    },
+                    onLongClick = { if (isExpanded) dismiss() else openControls() },
+                    onDoubleClick = { if (isExpanded) dismiss() else openControls() }
                 )
                 .pointerInput(interactionEnabled) {
                     var pickupOffset = Offset.Zero
@@ -201,11 +220,12 @@ fun FloatingOverlayContent(
                             if (!interactionEnabled) return@detectDragGestures
                             val bodyAnchor = Offset(size.width * 0.5f, size.height * 0.7f)
                             pickupOffset = position - bodyAnchor
+                            isDragging = true
                             dismiss()
                             motion = motion.startDrag()
                         },
-                        onDragEnd = { motion = motion.endDrag(); currentOnDragEnd() },
-                        onDragCancel = { motion = motion.endDrag(); currentOnDragEnd() },
+                        onDragEnd = { isDragging = false; motion = motion.endDrag(); currentOnDragEnd() },
+                        onDragCancel = { isDragging = false; motion = motion.endDrag(); currentOnDragEnd() },
                         onDrag = { change, dragAmount ->
                             if (!interactionEnabled) return@detectDragGestures
                             change.consume()
@@ -267,20 +287,30 @@ fun FloatingOverlayContent(
                 .graphicsLayer { alpha = dotAlpha }
                 .background(dotColor, CircleShape))
         }
-        if (controlsVisible && interactionEnabled && (isExpanded || statusPopupMessage != null)) {
+        val firstUseTipMessage = when {
+            !showFirstUseTip || !controlsVisible || isExpanded || statusPopupMessage != null ||
+                isDragging || isReading || preparing || prepFailed -> null
+            sawFirstFloatingRead && showFurigana -> R.string.floating_tip_reading
+            !sawFirstFloatingRead && statusMessage == R.string.reading_ready -> R.string.floating_tip_tap
+            else -> null
+        }
+        val showPrepPopup = controlsVisible && interactionEnabled && !isExpanded && !isDragging && (preparing || prepFailed)
+        val showPopup = controlsVisible && interactionEnabled &&
+            (isExpanded || showPrepPopup || statusPopupMessage != null || firstUseTipMessage != null)
+        val showingTipOnly = !showPrepPopup && firstUseTipMessage != null && !isExpanded && statusPopupMessage == null
+        if (showPopup) {
             Popup(
                 popupPositionProvider = popupPosition,
                 onDismissRequest = ::dismiss,
                 properties = PopupProperties(
-                    // Keep the lesson window focused so opening controls does not invalidate its readings.
-                    focusable = isExpanded && !guided,
-                    dismissOnBackPress = true,
-                    dismissOnClickOutside = true,
+                    focusable = isExpanded,
+                    dismissOnBackPress = !showingTipOnly,
+                    dismissOnClickOutside = !showingTipOnly,
                     excludeFromSystemGesture = false
                 )
             ) {
                 Surface(
-                    modifier = Modifier.width(if (confirmAutoRead) confirmationWidth else 200.dp).heightIn(max = menuMaxHeight),
+                    modifier = Modifier.width(if (confirmAutoRead) confirmationWidth else 220.dp).heightIn(max = menuMaxHeight),
                     shape = MascotSpeechBubbleShape(bubbleAbove, bubbleTip),
                     color = MaterialTheme.colorScheme.surface,
                     shadowElevation = 8.dp,
@@ -291,8 +321,12 @@ fun FloatingOverlayContent(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         if (isExpanded && confirmAutoRead) {
-                            Text(stringResource(R.string.auto_read_title), style = MaterialTheme.typography.titleSmall)
-                            Text(stringResource(R.string.auto_read_disclosure), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.auto_read_title), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+                            Text(stringResource(R.string.auto_read_summary), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.auto_read_point_device_body), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.auto_read_point_control_body), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
                             TextButton(onClick = {
                                 confirmAutoRead = false
                                 dismiss()
@@ -310,7 +344,7 @@ fun FloatingOverlayContent(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             FloatingMenuAction(
                                 stringResource(R.string.controls_script, stringResource(preferences.scriptType.labelRes)),
-                                { onToggleScriptType(); GuidedReaderSession.action("script") }
+                                { onToggleScriptType() }
                             )
                             if (onUpdateAutoReadAfterScroll != null) {
                                 FloatingMenuAction(
@@ -324,10 +358,58 @@ fun FloatingOverlayContent(
                                     }
                                 )
                             }
-                            if (showServiceActions && !guided) {
+                            if (showServiceActions) {
                                 FloatingMenuAction(stringResource(R.string.controls_open), { dismiss(); onOpenApp() })
                                 FloatingMenuAction(stringResource(R.string.controls_stop), { dismiss(); onStopService() },
                                     emphasized = true)
+                            }
+                        } else if (showPrepPopup) {
+                            if (preparing) {
+                                val prepText = if (preparationState is ReaderPreparationState.DownloadingOcr) {
+                                    val pct = preparationState.percent
+                                    if (pct != null) stringResource(R.string.reader_downloading_ocr_percent, pct)
+                                    else stringResource(R.string.reader_downloading_ocr)
+                                } else {
+                                    stringResource(R.string.reader_preparing_dictionary)
+                                }
+                                Text(
+                                    text = prepText,
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                val pct = (preparationState as? ReaderPreparationState.DownloadingOcr)?.percent
+                                if (pct != null) {
+                                    LinearProgressIndicator(
+                                        progress = { pct / 100f },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                } else {
+                                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                }
+                            } else if (preparationState is ReaderPreparationState.Failed) {
+                                Text(
+                                    text = stringResource(preparationState.messageRes),
+                                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                TextButton(
+                                    onClick = onRetryPreparation,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                ) {
+                                    Text(stringResource(R.string.camera_retry), fontWeight = FontWeight.Bold)
+                                }
+                            }
+                        } else if (firstUseTipMessage != null) {
+                            Text(
+                                text = stringResource(firstUseTipMessage),
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                            TextButton(
+                                onClick = onDismissFirstUseTip,
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) {
+                                Text(stringResource(R.string.tip_got_it), fontWeight = FontWeight.Bold)
                             }
                         } else {
                             Text(stringResource(statusPopupMessage ?: statusMessage),

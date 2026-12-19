@@ -2,7 +2,6 @@ package com.smyddevstudio.kanako.service
 
 import android.graphics.Rect
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,7 +68,6 @@ internal fun RecognizedTextOverlayContent(
     preferences: KanakoPreferences,
     origin: IntOffset,
     modifier: Modifier = Modifier,
-    tutorialContrast: Boolean = false,
     onReadingsVisibleChanged: (Boolean) -> Unit = {},
     onInteractionChanged: (ReadingOverlayInteraction) -> Unit = {},
     onInspectionChanged: (Boolean) -> Unit = {}
@@ -106,7 +104,7 @@ internal fun RecognizedTextOverlayContent(
             }
         }
     }
-    val selectiveTouch = preferences.autoReadAfterScroll || tutorialContrast
+    val selectiveTouch = preferences.autoReadAfterScroll
     var selected by remember(lines.map { it.windowId to it.text }, selectiveTouch) {
         mutableStateOf<String?>(null)
     }
@@ -138,6 +136,9 @@ internal fun RecognizedTextOverlayContent(
             return GroupedRubyMeasurement(layout.size.width + padding * 2, layout.size.height + padding * 2,
                 gap, MeasuredScreenReading(layout, padding))
         }
+        val base = placeGroupedReadings(groups.map { GroupedRubyRequest(it.reading.anchor, it.reading.vertical, it.clip) },
+            viewport, lines.map { ReadingBounds(it.bounds.left, it.bounds.top, it.bounds.right, it.bounds.bottom) },
+            minimumFont, measure = { index, font -> measure(index, font) }, sizeScale = sizeScale)
         if (focused != null) {
             val index = groups.indexOf(focused)
             val reading = focused.reading
@@ -148,14 +149,15 @@ internal fun RecognizedTextOverlayContent(
                 ?: measure(index, minimumFont, callout = true)
             val bounds = size?.let { placeReadingCallout(reading.anchor.intersection(focused.clip) ?: reading.anchor,
                 focused.clip, it.width, it.height, gap, reading.vertical) }
-            groups.indices.map { i ->
-                if (i == index && bounds != null) GroupedRubyPlacement(bounds, minimumFont, size) else null
-            }
-        } else {
-            placeGroupedReadings(groups.map { GroupedRubyRequest(it.reading.anchor, it.reading.vertical, it.clip) },
-                viewport, lines.map { ReadingBounds(it.bounds.left, it.bounds.top, it.bounds.right, it.bounds.bottom) },
-                minimumFont, measure = { index, font -> measure(index, font) }, sizeScale = sizeScale)
-        }
+            if (size != null && bounds != null) {
+                groups.indices.map { i ->
+                    when {
+                        i == index -> GroupedRubyPlacement(bounds, minimumFont, size)
+                        else -> base[i]?.takeIf { it.bounds.intersection(bounds) == null }
+                    }
+                }
+            } else base
+        } else base
     }
     // Crowded source groups remain useful even when no automatic label fits.
     SideEffect { onReadingsVisibleChanged(groups.isNotEmpty()) }
@@ -212,7 +214,7 @@ internal fun RecognizedTextOverlayContent(
                 (clip.right - origin.x).toFloat(), (clip.bottom - origin.y).toFloat()) {
                 drawIntoCanvas { canvas ->
                     canvas.nativeCanvas.withTranslation(-origin.x.toFloat(), -origin.y.toFloat()) {
-                        drawReadingHighlight(this, item.reading.highlight, item == focused, 1.dp.toPx())
+                        drawReadingHighlight(this, item.reading.anchor, item == focused, 1.dp.toPx(), item.reading.vertical)
                     }
                 }
             }
@@ -237,6 +239,7 @@ internal fun RecognizedTextOverlayContent(
 }
 
 @Preview(widthDp = 360, heightDp = 240, showBackground = true)
+@Preview(name = "Crowded reading")
 @Composable
 private fun CrowdedReadingPreview() {
     KanakoTheme {
@@ -245,21 +248,5 @@ private fun CrowdedReadingPreview() {
                 segments = listOf(FuriganaSegment("情報処理技術", "じょうほうしょりぎじゅつ")))),
             KanakoPreferences(), IntOffset.Zero
         )
-    }
-}
-
-@Preview(name = "Tutorial light", widthDp = 360, heightDp = 180, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_NO)
-@Preview(name = "Tutorial dark", widthDp = 360, heightDp = 180, uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES)
-@Composable
-private fun TutorialReadingContrastPreview() {
-    KanakoTheme {
-        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface)) {
-            RecognizedTextOverlayContent(
-                listOf(RecognizedTextLine("日本語", Rect(80, 220, 280, 280), 1, ReadingBounds(0, 0, 1080, 720),
-                    segments = listOf(FuriganaSegment("日本語", "にほんご")))),
-                KanakoPreferences(annotationPlateStyle = AnnotationPlateStyle.CLEAR), IntOffset.Zero,
-                tutorialContrast = true
-            )
-        }
     }
 }

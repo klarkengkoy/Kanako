@@ -37,6 +37,7 @@ import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -76,10 +77,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.smyddevstudio.kanako.R
-import com.smyddevstudio.kanako.ui.components.tutorialTarget
-import com.smyddevstudio.kanako.ui.components.tutorialAllows
 import com.smyddevstudio.kanako.camera.CameraReaderUiState
 import com.smyddevstudio.kanako.camera.CameraReadingStatus
+import com.smyddevstudio.kanako.data.tokenizer.ReaderPreparationState
+import com.smyddevstudio.kanako.ui.components.FirstUseTipBanner
 import com.smyddevstudio.kanako.ui.theme.KanakoTheme
 
 @Composable
@@ -98,6 +99,10 @@ internal fun CameraReaderContent(
     savedThumbnail: @Composable () -> Unit = { Icon(Icons.Rounded.Image, null, tint = Color.White) },
     permissionLabel: Int = R.string.camera_allow,
     displayRotation: Int = DisplaySurface.ROTATION_0,
+    showFirstUseTip: Boolean = false,
+    onDismissTip: () -> Unit = {},
+    preparationState: ReaderPreparationState = ReaderPreparationState.Ready,
+    onRetryPreparation: () -> Unit = onRetry,
     viewfinder: @Composable (Modifier) -> Unit = { Box(it.background(MaterialTheme.colorScheme.surfaceVariant)) }
 ) {
     val zoomInLabel = stringResource(R.string.camera_zoom_in)
@@ -138,10 +143,10 @@ internal fun CameraReaderContent(
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 if (granted) {
                     Row(modifier = motion.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        IconButton(enabled = tutorialAllows("camera_back"), onClick = onBack, modifier = Modifier.size(48.dp).tutorialTarget("camera_back")) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.navigate_back), tint = Color.White)
                         }
-                        IconButton(enabled = tutorialAllows("camera_preferences"), onClick = onPreferences, modifier = Modifier.size(48.dp).tutorialTarget("camera_preferences")) {
+                        IconButton(onClick = onPreferences, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Rounded.Settings, stringResource(R.string.camera_appearance), tint = Color.White)
                         }
                     }
@@ -162,10 +167,10 @@ internal fun CameraReaderContent(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                     itemVerticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Button(onClick = onPermission, enabled = tutorialAllows("camera_permission"), modifier = Modifier.heightIn(min = 48.dp).tutorialTarget("camera_permission")) {
+                                    Button(onClick = onPermission, modifier = Modifier.heightIn(min = 48.dp)) {
                                         Text(stringResource(permissionLabel))
                                     }
-                                    TextButton(onClick = onBack, enabled = tutorialAllows("camera_back"), modifier = Modifier.heightIn(min = 48.dp).tutorialTarget("camera_not_now", parent = "camera_back")) {
+                                    TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
                                         Text(stringResource(R.string.camera_not_now))
                                     }
                                 }
@@ -175,15 +180,66 @@ internal fun CameraReaderContent(
                     Spacer(Modifier.height(if (compact) 0.dp else TopAppBarDefaults.TopAppBarExpandedHeight))
                 } else {
                     Spacer(Modifier.weight(1f))
-                    if (state.status == CameraReadingStatus.CAMERA_ERROR || state.status == CameraReadingStatus.READ_ERROR ||
-                        state.status == CameraReadingStatus.MODEL_NEEDED) {
+                    val preparing = preparationState is ReaderPreparationState.DownloadingOcr ||
+                        preparationState is ReaderPreparationState.PreparingDictionary
+                    val prepFailed = preparationState is ReaderPreparationState.Failed
+                    val showingError = state.status == CameraReadingStatus.CAMERA_ERROR || prepFailed
+                    if (preparing) {
+                        val prepText = when (preparationState) {
+                            is ReaderPreparationState.DownloadingOcr -> {
+                                val pct = preparationState.percent
+                                if (pct != null) stringResource(R.string.reader_downloading_ocr_percent, pct)
+                                else stringResource(R.string.reader_downloading_ocr)
+                            }
+                            is ReaderPreparationState.PreparingDictionary ->
+                                stringResource(R.string.reader_preparing_dictionary)
+                        }
+                        Surface(
+                            modifier = motion.widthIn(max = 320.dp),
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                            contentColor = MaterialTheme.colorScheme.onSurface
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(prepText, style = MaterialTheme.typography.bodyMedium)
+                                val pct = (preparationState as? ReaderPreparationState.DownloadingOcr)?.percent
+                                if (pct != null) {
+                                    LinearProgressIndicator(
+                                        progress = { pct / 100f },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                } else {
+                                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                }
+                            }
+                        }
+                    } else if (showingError) {
+                        val errorText = if (prepFailed) {
+                            stringResource(preparationState.messageRes)
+                        } else statusDescription
                         Surface(modifier = motion, shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f), contentColor = MaterialTheme.colorScheme.onSurface) {
-                            Text(statusDescription, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium,
+                            Text(errorText, Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium,
                                 maxLines = if (compact) 2 else 3, overflow = TextOverflow.Ellipsis)
                         }
+                    } else if (showFirstUseTip) {
+                        FirstUseTipBanner(
+                            text = stringResource(R.string.camera_tip_capture),
+                            onDismiss = onDismissTip,
+                            darkSurface = true,
+                            modifier = motion.padding(bottom = 8.dp)
+                        )
                     }
-                    if (state.status == CameraReadingStatus.CAMERA_ERROR || state.status == CameraReadingStatus.READ_ERROR) {
-                        Button(onClick = onRetry, enabled = tutorialAllows("camera_permission"), modifier = Modifier.padding(top = 8.dp).tutorialTarget("camera_permission")) { Text(stringResource(R.string.camera_retry)) }
+                    if (!preparing && prepFailed) {
+                        Button(onClick = onRetryPreparation, modifier = Modifier.padding(top = 8.dp)) {
+                            Text(stringResource(R.string.camera_retry))
+                        }
+                    } else if (!preparing && state.status == CameraReadingStatus.CAMERA_ERROR) {
+                        Button(onClick = onRetry, modifier = Modifier.padding(top = 8.dp)) {
+                            Text(stringResource(R.string.camera_retry))
+                        }
                     }
                     Spacer(Modifier.height(if (landscape) 8.dp else 104.dp + edgePadding))
                 }
@@ -215,16 +271,16 @@ private fun CameraCaptureControls(
 ) {
     val galleryLabel = stringResource(R.string.gallery_title)
     Layout(modifier = modifier, content = {
-        IconButton(onClick = onGallery, enabled = tutorialAllows("camera_gallery"),
-            modifier = Modifier.size(52.dp).tutorialTarget("camera_gallery").semantics { contentDescription = galleryLabel }.clip(CircleShape).border(1.dp, Color.White.copy(alpha = 0.7f), CircleShape)) {
+        IconButton(onClick = onGallery,
+            modifier = Modifier.size(52.dp).semantics { contentDescription = galleryLabel }.clip(CircleShape).border(1.dp, Color.White.copy(alpha = 0.7f), CircleShape)) {
             Box(Modifier.fillMaxSize().graphicsLayer { rotationZ = iconRotation.value },
                 contentAlignment = Alignment.Center) {
                 thumbnail()
             }
         }
-        val enabled = state.ready && state.status != CameraReadingStatus.CAPTURING && tutorialAllows("camera_capture")
+        val enabled = state.ready && state.status != CameraReadingStatus.CAPTURING
         IconButton(onClick = onCapture, enabled = enabled,
-            modifier = Modifier.size(88.dp).tutorialTarget("camera_capture").border(2.dp, Color.White.copy(alpha = if (enabled) 0.9f else 0.4f), CircleShape)) {
+            modifier = Modifier.size(88.dp).border(2.dp, Color.White.copy(alpha = if (enabled) 0.9f else 0.4f), CircleShape)) {
             Box(Modifier.padding(7.dp).fillMaxSize().background(
                 Color.White.copy(alpha = if (enabled) 1f else 0.4f), CircleShape),
                 contentAlignment = Alignment.Center) {
@@ -282,12 +338,12 @@ internal fun CameraReaderTopBar(
             title = { Text(stringResource(title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             modifier = modifier.fillMaxWidth(),
             navigationIcon = {
-                IconButton(enabled = tutorialAllows("camera_back"), onClick = onBack, modifier = Modifier.tutorialTarget("camera_back")) {
+                IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.navigate_back))
                 }
             },
             actions = {
-                IconButton(enabled = tutorialAllows("camera_preferences"), onClick = onPreferences, modifier = Modifier.tutorialTarget("camera_preferences")) {
+                IconButton(onClick = onPreferences) {
                     Icon(Icons.Rounded.Settings, stringResource(R.string.camera_appearance))
                 }
             },
@@ -301,12 +357,12 @@ internal fun CameraReaderTopBar(
         Surface(modifier.fillMaxWidth().padding(vertical = 8.dp), shape = RoundedCornerShape(20.dp),
             color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f), contentColor = MaterialTheme.colorScheme.onSurface) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(enabled = tutorialAllows("camera_back"), onClick = onBack, modifier = Modifier.tutorialTarget("camera_back")) {
+                IconButton(onClick = onBack) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.navigate_back))
                 }
                 Text(stringResource(title), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
-                IconButton(enabled = tutorialAllows("camera_preferences"), onClick = onPreferences, modifier = Modifier.tutorialTarget("camera_preferences")) {
+                IconButton(onClick = onPreferences) {
                     Icon(Icons.Rounded.Settings, stringResource(R.string.camera_appearance))
                 }
             }

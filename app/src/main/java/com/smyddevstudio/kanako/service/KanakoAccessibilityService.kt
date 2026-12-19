@@ -271,7 +271,7 @@ class KanakoAccessibilityService : AccessibilityService() {
         } finally {
             recycle(root)
         }
-        if (sourcePackage == null || !GuidedReaderSession.allowsSource(sourcePackage == packageName)) {
+        if (sourcePackage == null || sourcePackage == packageName) {
             fail(SnapshotFailure.Reason.NO_SOURCE)
             return
         }
@@ -362,7 +362,11 @@ class KanakoAccessibilityService : AccessibilityService() {
         visibleWindows.forEach { window ->
             try {
                 if (window.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD) {
-                    inputMethodVisible = true
+                    val bounds = Rect()
+                    window.getBoundsInScreen(bounds)
+                    if (!bounds.isEmpty) {
+                        inputMethodVisible = true
+                    }
                 }
             } finally {
                 recycle(window)

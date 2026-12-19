@@ -17,13 +17,17 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -36,9 +40,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import com.smyddevstudio.kanako.ui.components.tutorialAllows
-import com.smyddevstudio.kanako.ui.components.tutorialTarget
+import com.smyddevstudio.kanako.ui.components.FirstUseTipBanner
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
@@ -54,6 +56,7 @@ import com.smyddevstudio.kanako.R
 import com.smyddevstudio.kanako.camera.CameraPhoto
 import com.smyddevstudio.kanako.camera.CameraReaderUiState
 import com.smyddevstudio.kanako.camera.CameraReadingStatus
+import com.smyddevstudio.kanako.data.tokenizer.ReaderPreparationState
 import com.smyddevstudio.kanako.ui.theme.KanakoTheme
 import com.smyddevstudio.kanako.model.FabSize
 import com.smyddevstudio.kanako.model.KanakoPreferences
@@ -71,11 +74,16 @@ internal fun CameraResultContent(
     showReadings: Boolean = true,
     onShowReadingsChange: (Boolean) -> Unit = {},
     onControlsHeight: (Int) -> Unit = {},
+    showFirstUseTip: Boolean = false,
+    onDismissTip: () -> Unit = {},
+    preparationState: ReaderPreparationState = ReaderPreparationState.Ready,
+    onRetryPreparation: () -> Unit = {},
+    onMascotTap: (() -> Unit)? = null,
     photograph: @Composable (Modifier) -> Unit = {}
 ) {
     BoxWithConstraints(modifier.fillMaxSize().background(Color.Black)) {
                 val density = LocalDensity.current
-                if (state.photo != null) photograph(Modifier.fillMaxSize().tutorialTarget("photo_readings"))
+                if (state.photo != null) photograph(Modifier.fillMaxSize())
                 Spacer(Modifier.fillMaxWidth()
                     .height(with(density) { WindowInsets.safeDrawing.getTop(this).toDp() } + 96.dp)
                     .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.7f), Color.Transparent))))
@@ -83,29 +91,87 @@ internal fun CameraResultContent(
                     .onSizeChanged { onControlsHeight(it.height) },
                     horizontalAlignment = Alignment.CenterHorizontally) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        IconButton(onClick = onBack, enabled = tutorialAllows("photo_back"), modifier = Modifier.size(48.dp)) {
+                        IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.navigate_back), tint = Color.White)
                         }
-                        IconButton(onClick = onPreferences, enabled = tutorialAllows("photo_preferences"), modifier = Modifier.size(48.dp)) {
+                        IconButton(onClick = onPreferences, modifier = Modifier.size(48.dp)) {
                             Icon(Icons.Rounded.Settings, stringResource(R.string.camera_appearance), tint = Color.White)
                         }
                     }
                 }
+                val preparing = preparationState is ReaderPreparationState.DownloadingOcr ||
+                    preparationState is ReaderPreparationState.PreparingDictionary
+                val prepFailed = preparationState is ReaderPreparationState.Failed
                 if (state.status == CameraReadingStatus.PROCESSING) {
                     CircularProgressIndicator(Modifier.align(Alignment.Center), color = Color.White)
                 } else if (state.photo == null) {
                     Text(stringResource(if (state.status == CameraReadingStatus.READ_ERROR) R.string.gallery_image_missing
                         else R.string.camera_photo_missing),
                         Modifier.align(Alignment.Center).safeDrawingPadding().padding(24.dp), color = Color.White)
-                } else if (state.status != CameraReadingStatus.PHOTO) {
+                } else if (preparing) {
+                    val prepText = if (preparationState is ReaderPreparationState.DownloadingOcr) {
+                        val pct = preparationState.percent
+                        if (pct != null) stringResource(R.string.reader_downloading_ocr_percent, pct)
+                        else stringResource(R.string.reader_downloading_ocr)
+                    } else {
+                        stringResource(R.string.reader_preparing_dictionary)
+                    }
+                    Surface(
+                        Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp).widthIn(max = 320.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Black.copy(alpha = 0.86f),
+                        contentColor = Color.White
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(prepText, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                style = MaterialTheme.typography.bodyMedium)
+                            val pct = (preparationState as? ReaderPreparationState.DownloadingOcr)?.percent
+                            if (pct != null) {
+                                LinearProgressIndicator(progress = { pct / 100f }, modifier = Modifier.fillMaxWidth())
+                            } else {
+                                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                            }
+                        }
+                    }
+                } else if (prepFailed || state.status == CameraReadingStatus.MODEL_NEEDED) {
+                    val message = if (prepFailed) stringResource(preparationState.messageRes)
+                        else stringResource(cameraStatusString(state.status))
+                    Surface(
+                        Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp).widthIn(max = 320.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        color = Color.Black.copy(alpha = 0.86f),
+                        contentColor = Color.White
+                    ) {
+                        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(message, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                                style = MaterialTheme.typography.bodyMedium)
+                            Button(onClick = onRetryPreparation) {
+                                Text(stringResource(R.string.camera_retry))
+                            }
+                        }
+                    }
+                } else if (state.status != CameraReadingStatus.PHOTO &&
+                    state.status != CameraReadingStatus.NO_TEXT &&
+                    state.status != CameraReadingStatus.READ_ERROR
+                ) {
                     Surface(Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp),
                         shape = CircleShape, color = Color.Black.copy(alpha = 0.8f), contentColor = Color.White) {
                         Text(stringResource(cameraStatusString(state.status)), Modifier.padding(16.dp)
                             .semantics { liveRegion = LiveRegionMode.Polite }, style = MaterialTheme.typography.bodyMedium)
                     }
+                } else if (showFirstUseTip) {
+                    FirstUseTipBanner(
+                        text = stringResource(R.string.camera_tip_result),
+                        onDismiss = onDismissTip,
+                        darkSurface = true,
+                        modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(16.dp)
+                    )
                 }
-                if (state.photo != null) CameraPhotoKanako(state, showReadings, onShowReadingsChange,
-                    preferences, onToggleScriptType, Modifier.fillMaxSize())
+                if (state.photo != null) CameraPhotoKanako(
+                    state, showReadings, onShowReadingsChange,
+                    preferences, onToggleScriptType, onMascotTap, Modifier.fillMaxSize()
+                )
     }
 }
 
@@ -116,6 +182,7 @@ private fun CameraPhotoKanako(
     onShowReadingsChange: (Boolean) -> Unit,
     preferences: KanakoPreferences,
     onToggleScriptType: () -> Unit,
+    onMascotTap: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     var horizontal by rememberSaveable(state.photo) { mutableFloatStateOf(1f) }
@@ -134,18 +201,15 @@ private fun CameraPhotoKanako(
         val status = when (state.status) {
             CameraReadingStatus.PROCESSING -> R.string.reading_working
             CameraReadingStatus.PHOTO -> if (showReadings) R.string.reading_shown else R.string.reading_ready
-            CameraReadingStatus.NO_TEXT -> R.string.reading_no_text
+            CameraReadingStatus.NO_TEXT -> R.string.camera_photo_no_text_tip
             CameraReadingStatus.MODEL_NEEDED -> R.string.reading_model_missing
-            CameraReadingStatus.READ_ERROR -> R.string.reading_ocr_failed
+            CameraReadingStatus.READ_ERROR -> R.string.camera_photo_read_error_tip
             else -> R.string.reading_ready
         }
-        val canUseKanako = tutorialAllows("photo_kanako")
         FloatingOverlayContent(
-            guided = com.smyddevstudio.kanako.service.GuidedReaderSession.active,
-            interactionEnabled = canUseKanako,
             preferences = preferences,
             showFurigana = showReadings && state.status == CameraReadingStatus.PHOTO,
-            onReadOrClear = { onShowReadingsChange(!showReadings) },
+            onReadOrClear = { onMascotTap?.invoke() ?: onShowReadingsChange(!showReadings) },
             onDrag = { dx, dy ->
                 if (travelX > 0) horizontal = (horizontal + dx / travelX).coerceIn(0f, 1f)
                 if (travelY > 0) vertical = (vertical + dy / travelY).coerceIn(0f, 1f)
@@ -156,7 +220,7 @@ private fun CameraPhotoKanako(
             onStopService = {},
             modifier = Modifier.offset {
                 IntOffset((horizontal * travelX).roundToInt(), (vertical * travelY).roundToInt())
-            }.tutorialTarget("photo_kanako").alpha(if (canUseKanako) 1f else 0.35f),
+            },
             mirrorMascot = horizontal < 0.5f,
             isReading = state.status == CameraReadingStatus.PROCESSING,
             statusMessage = status,

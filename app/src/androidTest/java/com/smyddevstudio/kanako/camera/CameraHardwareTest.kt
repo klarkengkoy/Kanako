@@ -26,7 +26,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.click
 import androidx.lifecycle.Lifecycle
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -151,9 +153,18 @@ class CameraHardwareTest {
                 surfaceView = findSurface(originalPreview)!!
                 originalPreview.previewStreamState.observeForever(observer)
                 val zoomState = cameraInfo.zoomState.value!!
-                zoom = 1.5f.coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
+                zoom = (zoomState.zoomRatio * 1.5f).coerceIn(zoomState.minZoomRatio, zoomState.maxZoomRatio)
             }
-            compose.onNodeWithContentDescription(context.getString(R.string.camera_zoom_in)).performClick()
+            val zoomIn = context.getString(R.string.camera_zoom_in)
+            val zoomAction = SemanticsMatcher("Viewfinder offers zoom in") { node ->
+                node.config.contains(SemanticsActions.CustomActions) &&
+                    node.config[SemanticsActions.CustomActions].any { it.label == zoomIn }
+            }
+            compose.waitUntil(timeoutMillis = 10_000) {
+                compose.onAllNodes(zoomAction).fetchSemanticsNodes().isNotEmpty()
+            }
+            val viewfinderActions = compose.onNode(zoomAction).fetchSemanticsNode().config[SemanticsActions.CustomActions]
+            compose.runOnIdle { assertTrue(viewfinderActions.single { it.label == zoomIn }.action()) }
             compose.waitUntil(timeoutMillis = 10_000) {
                 var zoomReady = false
                 compose.activityRule.scenario.onActivity {
@@ -162,7 +173,7 @@ class CameraHardwareTest {
                 zoomReady
             }
             val portraitBounds = compose.onRoot().fetchSemanticsNode().boundsInRoot
-            val labels = listOf(R.string.camera_zoom_out, R.string.camera_capture, R.string.camera_zoom_in)
+            val labels = listOf(R.string.gallery_title, R.string.camera_capture)
             val originalButtons = labels.map {
                 val node = compose.onNodeWithContentDescription(context.getString(it)).fetchSemanticsNode()
                 node.id to node.boundsInRoot
@@ -254,18 +265,20 @@ class CameraHardwareTest {
             assertTrue("Rear camera should be acquired", used.isNotEmpty())
             lateinit var viewModel: CameraReaderViewModel
             compose.activityRule.scenario.onActivity { viewModel = ViewModelProvider(it)[CameraReaderViewModel::class.java] }
-            compose.waitUntil(timeoutMillis = 30_000) {
-                viewModel.state.value.lines.isNotEmpty() ||
-                    viewModel.state.value.status in listOf(CameraReadingStatus.NO_TEXT, CameraReadingStatus.MODEL_NEEDED)
-            }
+            compose.waitUntil(timeoutMillis = 30_000) { viewModel.state.value.ready }
             val provider = ProcessCameraProvider.getInstance(context).get(30, TimeUnit.SECONDS)
             lateinit var cameraInfo: CameraInfo
             compose.activityRule.scenario.onActivity { cameraInfo = provider.getCameraInfo(CameraSelector.DEFAULT_BACK_CAMERA) }
             var initialZoom = 1f
             compose.runOnIdle { initialZoom = cameraInfo.zoomState.value!!.zoomRatio }
             compose.onRoot().performTouchInput {
-                pinch(center - Offset(40f, 0f), center + Offset(40f, 0f),
-                    center - Offset(120f, 0f), center + Offset(120f, 0f), 400)
+                pinch(
+                    start0 = center - Offset(40f, 0f),
+                    end0 = center - Offset(120f, 0f),
+                    start1 = center + Offset(40f, 0f),
+                    end1 = center + Offset(120f, 0f),
+                    durationMillis = 400
+                )
             }
             compose.waitUntil(timeoutMillis = 10_000) {
                 var zoomed = false

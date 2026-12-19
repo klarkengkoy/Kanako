@@ -28,7 +28,7 @@ class CameraPhotoAnnotationTest {
 
     @Test fun realTextMeasurementDefersCrowdedRomajiAndRevealsItAtCloserZoom() {
         val overview = layoutCameraPhotoAnnotations(document, 500, 400, 36f, ScriptType.ROMAJI, readingTypeface = readingTypeface)
-        assertTrue(overview.labels.isEmpty())
+        assertEquals(1, overview.labels.size)
         val closer = layoutCameraPhotoAnnotations(document, 500, 400, 12f, ScriptType.ROMAJI, readingTypeface = readingTypeface)
         assertEquals(2, closer.labels.size)
         assertNull(closer.labels[0].bounds.intersection(closer.labels[1].bounds))
@@ -50,16 +50,16 @@ class CameraPhotoAnnotationTest {
         assertEquals(600, ruby.bounds.left + ruby.bounds.right)
     }
 
-    @Test fun allGroupsRemainAvailableAndSelectingACrowdedGroupShowsOnlyItsReading() {
+    @Test fun allGroupsRemainAvailableAndSelectingACrowdedGroupHidesOnlyCollidingLabels() {
         val groups = cameraPhotoReadings(document, 500, 400, ScriptType.ROMAJI)
         assertEquals(listOf("市役所", "銀行"), groups.map { it.source })
-        assertTrue(layoutCameraPhotoReadings(groups, groups.map { it.anchor }, 500, 400, 36f, readingTypeface = readingTypeface).labels.isEmpty())
+        assertEquals(1, layoutCameraPhotoReadings(groups, groups.map { it.anchor }, 500, 400, 36f, readingTypeface = readingTypeface).labels.size)
         val selected = layoutCameraPhotoReadings(groups, groups.map { it.anchor }, 500, 400, 36f,
-            selected = groups.first().key, readingTypeface = readingTypeface)
+            selected = groups[1].key, readingTypeface = readingTypeface)
         assertEquals(1, selected.labels.size)
-        assertEquals(groups.first().reading, selected.labels.single().reading)
+        assertEquals(groups[1].reading, selected.labels.single().reading)
         assertTrue(selected.labels.single().layouts.all { it.paint.textSize >= 36f })
-        assertNull(selected.labels.single().bounds.intersection(groups.first().anchor))
+        assertNull(selected.labels.single().bounds.intersection(groups[1].anchor))
     }
 
     @Test fun selectedCalloutStaysInsideTheUnobscuredPartOfThePhoto() {
@@ -99,7 +99,7 @@ class CameraPhotoAnnotationTest {
         assertEquals(group.key, selectCameraPhotoReading(listOf(group), 240f, 220f, null))
     }
 
-    @Test fun tiltedHighlightsStayInsideTheCharacterShape() {
+    @Test fun tiltedHighlightsDrawUnderlineUnderKanjiAnchor() {
         val bitmap = android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)
         try {
             val line = CameraReadingLine("日", CameraRect(10f, 20f, 60f, 60f),
@@ -107,12 +107,12 @@ class CameraPhotoAnnotationTest {
                     listOf(CameraPoint(20f, 20f), CameraPoint(60f, 40f), CameraPoint(50f, 60f), CameraPoint(10f, 40f)))))
             val readings = cameraPhotoReadings(listOf(line), 100, 100, ScriptType.KANA)
             drawCameraPhotoHighlights(android.graphics.Canvas(bitmap), readings, null, 1f)
-            assertEquals(0, android.graphics.Color.alpha(bitmap.getPixel(12, 22)))
-            assertTrue(android.graphics.Color.alpha(bitmap.getPixel(35, 40)) > 0)
+            assertEquals(0, android.graphics.Color.alpha(bitmap.getPixel(35, 30)))
+            assertTrue(android.graphics.Color.alpha(bitmap.getPixel(35, 59)) > 0)
         } finally { bitmap.recycle() }
     }
 
-    @Test fun compoundReadingHasOneContinuousHighlightAcrossItsCharacters() {
+    @Test fun compoundReadingHasOneContinuousUnderlineAcrossItsCharacters() {
         val bitmap = android.graphics.Bitmap.createBitmap(100, 100, android.graphics.Bitmap.Config.ARGB_8888)
         try {
             val line = CameraReadingLine("日本", CameraRect(10f, 20f, 80f, 40f),
@@ -123,8 +123,8 @@ class CameraPhotoAnnotationTest {
             assertEquals(1, readings.size)
             drawCameraPhotoHighlights(android.graphics.Canvas(bitmap), readings, readings.single().key, 1f)
             assertEquals(1, readings.single().outlines.size)
-            assertTrue(android.graphics.Color.alpha(bitmap.getPixel(45, 30)) > 0)
-            assertTrue(android.graphics.Color.alpha(bitmap.getPixel(20, 30)) > 0)
+            assertTrue(android.graphics.Color.alpha(bitmap.getPixel(45, 38)) > 0)
+            assertTrue(android.graphics.Color.alpha(bitmap.getPixel(20, 38)) > 0)
         } finally { bitmap.recycle() }
     }
 
