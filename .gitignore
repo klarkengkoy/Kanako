@@ -21,5 +21,6 @@ local.properties
 /firestore-debug.log*
 /hs_err_pid*.log
 /replay_pid*.log
+/.scratch/
 /legal/site-draft/
 /legal/site/
